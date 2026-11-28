@@ -14,6 +14,7 @@ import numpy as np
 from Bio.PDB import MMCIFParser
 
 ROOT = Path(__file__).resolve().parent
+CIF_ROOT = ROOT                      # folder the relative cif_path column is resolved against (--cif-root)
 E1_RES = [78, 82, 83, 84, 85, 86, 93, 94, 95, 96, 97, 98, 100, 101, 102, 135, 136, 137, 138, 139, 141, 232, 234, 235]                    # 24
 E2_RES = [65, 67, 68, 69, 147, 148, 149, 150, 152, 173, 193, 194, 195, 217, 287, 288, 289]                                              # 17
 HOT = {1: {"tight": [95, 97, 100, 102], "full": [85, 94, 95, 97, 100, 102, 137, 139]},
@@ -26,7 +27,7 @@ NEED = sorted(set(E1_RES) | set(E2_RES) | set(COLD))
 
 
 def touched_sets(cif_path):
-    s = MMCIFParser(QUIET=True).get_structure("d", str(ROOT / cif_path))[0]
+    s = MMCIFParser(QUIET=True).get_structure("d", str(CIF_ROOT / cif_path))[0]
     ch = sorted(s, key=lambda c: -sum(1 for r in c if r.id[0] == " "))
     tgt, bnd = ch[0], ch[1]
     mp = {r.id[1]: r for r in tgt if r.id[0] == " "}
@@ -40,7 +41,15 @@ def touched_sets(cif_path):
 
 
 def main():
-    rows = [r for r in csv.DictReader(open(ROOT / "gate1_audit_all_930.csv", newline="", encoding="utf-8")) if r["dev_pass"] == "True"]
+    import argparse
+    global CIF_ROOT
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--audit", default=str(ROOT / "gate1_audit_all_930.csv"), help="output of run_gate1_audit.py")
+    ap.add_argument("--cif-root", default=str(ROOT))
+    ap.add_argument("--out", default=str(ROOT / "gate1_cross_epitope_check.csv"))
+    a = ap.parse_args()
+    CIF_ROOT = Path(a.cif_root)
+    rows = [r for r in csv.DictReader(open(a.audit, newline="", encoding="utf-8")) if r["dev_pass"] == "True"]
     res = []
     for r in rows:
         t = touched_sets(r["cif_path"])
@@ -61,7 +70,7 @@ def main():
         d["cif_path"] = r["cif_path"]
         res.append(d)
     cols = list(res[0].keys())
-    with open(ROOT / "gate1_cross_epitope_check.csv", "w", newline="", encoding="utf-8") as f:
+    with open(a.out, "w", newline="", encoding="utf-8") as f:
         wr = csv.DictWriter(f, fieldnames=cols)
         wr.writeheader()
         wr.writerows(res)

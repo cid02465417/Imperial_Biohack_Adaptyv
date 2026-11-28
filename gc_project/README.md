@@ -26,3 +26,5 @@ Added alongside the existing `scripts/` and `modal_apps/` (nothing there was cha
 * `tamarind_jobs.json` / `tamarind_jobs.md` - what was submitted to Tamarind and what the tools could not do.
 
 These live on the branch `gc-project-code` (not on `main`): `git fetch && git checkout gc-project-code`.
+
+**Full pipeline, scripts in order, how to re-run the audit on your own candidates, and the two candidate lists (39 clean + 200 flagged): see `README_PIPELINE.md` and `candidates/README.md`.**

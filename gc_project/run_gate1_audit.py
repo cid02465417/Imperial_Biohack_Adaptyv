@@ -25,6 +25,7 @@ from Bio.SeqUtils.IsoelectricPoint import IsoelectricPoint
 from Bio.SeqUtils.ProtParam import ProteinAnalysis
 
 ROOT = Path(__file__).resolve().parent
+CIF_ROOT = ROOT                      # base folder for the relative cif_path column of the master table (--cif-root)
 MR = ROOT / "modal_results"
 CUT = 4.5
 HOT_TIGHT = {"epitope1": [95, 97, 100, 102], "epitope2": [67, 68, 148, 150, 195]}                     # = hotspots_tight.json (used by every batch)
@@ -93,9 +94,9 @@ def heavy(res):
 
 
 def geometry(cif_path, epitope):
-    s = MMCIFParser(QUIET=True).get_structure("d", str(ROOT / cif_path))[0]
+    s = MMCIFParser(QUIET=True).get_structure("d", str(CIF_ROOT / cif_path))[0]
     chains = sorted(s, key=lambda c: -sum(1 for r in c if r.id[0] == " "))
-    tgt, bnd = chains[0], chains[1]
+    tgt, bnd = chains[0], chains[1]                                  # target = longest chain (271 resolved residues), binder = the other
     tres = [r for r in tgt if r.id[0] == " "]
     need = sorted(set(HOT_FULL[epitope]) | set(COLD))
     direct = {r.id[1]: r for r in tres}
@@ -134,9 +135,19 @@ def flags(seq):
 
 
 def main():
-    master = ROOT / "boltzgen_master_raw.csv"
-    rows = build_master(master) if not master.exists() else list(csv.DictReader(open(master, newline="", encoding="utf-8")))
-    print(f"master: {len(rows)} designs, {len({r['sequence'] for r in rows})} unique sequences, missing CIF: {sum(1 for r in rows if not r['cif_path'] or not (ROOT / r['cif_path']).exists())}")
+    import argparse
+    global CIF_ROOT
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--master", default=str(ROOT / "boltzgen_master_raw.csv"),
+                    help="candidates table: name,sequence,epitope(epitope1|epitope2),length,n_cys,i_pTM,min_pae,source,cif_path (see make_master_from_boltzgen.py)")
+    ap.add_argument("--cif-root", default=str(ROOT), help="folder that the relative cif_path column is resolved against (absolute cif_path also works)")
+    ap.add_argument("--tag", default="all_930", help="suffix of the output files; 'all_930' keeps the original file names")
+    ap.add_argument("--out-dir", default=str(ROOT))
+    a = ap.parse_args()
+    CIF_ROOT, out_dir, tag = Path(a.cif_root), Path(a.out_dir), a.tag
+    master = Path(a.master)
+    rows = build_master(master) if (not master.exists() and master.name == "boltzgen_master_raw.csv") else list(csv.DictReader(open(master, newline="", encoding="utf-8")))
+    print(f"master: {len(rows)} designs, {len({r['sequence'] for r in rows})} unique sequences, missing CIF: {sum(1 for r in rows if not r['cif_path'] or not (CIF_ROOT / r['cif_path']).exists())}")
     out = []
     for r in rows:
         seq, epi = r["sequence"], r["epitope"]
@@ -150,10 +161,11 @@ def main():
         rec["cif_path"] = r["cif_path"]
         out.append(rec)
     cols = list(out[0].keys())
-    for fn, sel in (("gate1_audit_all_930.csv", out),
-                    ("gate1_tier1_for_boltz2.csv", sorted([x for x in out if x["tier"] == "1"], key=lambda x: -x["i_pTM"])),
-                    ("gate1_tier2_for_boltz2.csv", sorted([x for x in out if x["tier"] == "2"], key=lambda x: -x["i_pTM"]))):
-        with open(ROOT / fn, "w", newline="", encoding="utf-8") as f:
+    sfx = "" if tag == "all_930" else f"_{tag}"
+    for fn, sel in ((f"gate1_audit_{tag}.csv", out),
+                    (f"gate1_tier1_for_boltz2{sfx}.csv", sorted([x for x in out if x["tier"] == "1"], key=lambda x: -x["i_pTM"])),
+                    (f"gate1_tier2_for_boltz2{sfx}.csv", sorted([x for x in out if x["tier"] == "2"], key=lambda x: -x["i_pTM"]))):
+        with open(out_dir / fn, "w", newline="", encoding="utf-8") as f:
             wr = csv.DictWriter(f, fieldnames=cols)
             wr.writeheader()
             wr.writerows(sel)
