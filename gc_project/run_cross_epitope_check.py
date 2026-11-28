@@ -44,7 +44,9 @@ def main():
     res = []
     for r in rows:
         t = touched_sets(r["cif_path"])
-        d = {"name": r["name"], "source": r["source"], "design_epitope": r["epitope"][-1], "length": r["length"], "i_pTM": r["i_pTM"], "min_pae": r["min_pae"]}
+        d = {"name": r["name"], "source": r["source"], "design_epitope": r["epitope"][-1], "length": r["length"], "i_pTM": r["i_pTM"], "min_pae": r["min_pae"],
+             # informational flags from the Gate 1 audit (never used to reject): identity to scFv A5 VH/VL and to ubiquitin
+             "flag_ig_like": r["flag_ig_like"], "flag_ubiq_like": r["flag_ubiq_like"], "id_scfv_max": r["id_scfv_max"], "id_ubiquitin": r["id_ubiquitin"]}
         for e in (1, 2):
             d[f"hot{e}_tight"] = len(t & set(HOT[e]["tight"]))
             d[f"hot{e}_full"] = len(t & set(HOT[e]["full"]))
