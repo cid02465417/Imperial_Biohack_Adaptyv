@@ -294,6 +294,7 @@ def main(
     limit: int = 0,
     recycling: int = 3,
     diffusion_samples: int = 1,
+    target_crop: str = "",
 ):
     import csv as csvmod
 
@@ -302,6 +303,20 @@ def main(
         rows = rows[:limit]
     # Read the target once, locally, and ship it with every job.
     target = _target_sequence()
+    if target_crop:
+        # e.g. "15-311". Construct numbering == PDB numbering for this target
+        # (verified), so residue n is simply the nth character, 1-based.
+        #
+        # This matters more than it looks. Scored against the FULL 457-residue
+        # ectodomain, the real binder scFv A5 gets ipSAE 0.0 / i_pTM 0.13,
+        # against 0.91 on the 15-311 crop - the positive control fails on the
+        # full construct. Domain III (~320-414) swings 140 degrees between the
+        # pre- and post-fusion conformations and can pack back over the
+        # domain II epitope, so the full-length monomer can bury the very site
+        # we are designing against.
+        a, b = (int(x) for x in target_crop.split("-"))
+        target = target[a - 1:b]
+        print(f"target cropped to {target_crop}: {len(target)} aa")
     jobs = [
         {"name": r["name"], "sequence": r["sequence"], "target": target,
          "recycling": recycling, "diffusion_samples": diffusion_samples}
