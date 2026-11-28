@@ -1,7 +1,5 @@
 data/
-*.pdb
 *.log
-bindcraft_raw.csv
+*_1idx.pdb
 ca_displacement_*.csv
 __pycache__/
-

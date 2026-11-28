@@ -1,0 +1,15 @@
+entities:
+  - protein:
+      id: B
+      sequence: 80..120
+  - file:
+      path: 5LJY.cif
+      include:
+        - chain:
+            id: A
+            res_index: 15..311
+      binding_types:
+        - chain:
+            id: A
+            binding: 95,97,100,102
+            not_binding: 34,191,203,204,207,273,274,277,278,280,282,283,284,292,294,296,297,298,299

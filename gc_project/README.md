@@ -17,3 +17,14 @@ Added alongside the existing `scripts/` and `modal_apps/` (nothing there was cha
 * BindCraft2 (github.com/PacesaLab/BindCraft2, pinned to commit b972681) has no `omit_AAs` key (Cys excluded via `aa_bias {"C": 0}`)
   and no SolubleMPNN (only `mpnn_variant` neutral/negative/positive). Its license is source-available and restricts hosting it as a service to third parties.
 * Numbering: this folder's hotspots/coldspots are PDB numbering of 5LJY chain A, equal to the construct numbering; UniProt = PDB + 648.
+
+## Input files included in this folder (so the prompts can be run without regenerating anything)
+* `target_457.fasta` - UniProt P08668 residues 649-1105 (457 aa). Residues 15-311 of it (297 aa) are the Tamarind Mosaic target (`mosaic_inputs.json`).
+* `target_crop_15_311.pdb` - 5LJY chain A residues 15-311 (271 resolved residues), read by `run_bindcraft_modal.py`.
+* `target_full_5LJY.pdb` - cleaned 5LJY chain A, read by `crop_target.py`.
+* `ref_scfv.fasta`, `target_report.md`, `target_config.json` - scFv A5 sequences and the full analysis (numbering, Epitope 1/2, coldspots).
+* `tamarind_jobs.json` / `tamarind_jobs.md` - what was submitted to Tamarind and what the tools could not do.
+
+These live on the branch `gc-project-code` (not on `main`): `git fetch && git checkout gc-project-code`.
+
+**Full pipeline, scripts in order, how to re-run the audit on your own candidates, and the two candidate lists (39 clean + 200 flagged): see `README_PIPELINE.md` and `candidates/README.md`.**

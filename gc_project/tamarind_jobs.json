@@ -1,30 +1,115 @@
 {
-  "platform": "Tamarind Bio (mosaic-hallucinate, model Boltz-2)",
-  "note": "Tamarind identifies jobs by job name; no separate numeric ID is returned. Estimated runtime from estimateTime: 10800 s (3.0 h) per job (a constant per-design estimate of 18 min, not a measurement). Account tier reported: Free.",
-  "IMPORTANT_two_accounts": "The SAME job names exist on TWO SEPARATE Tamarind accounts, submitted deliberately in parallel. Mosaic draws a fresh random seed when designSeed is unset (confirmed in the job schema: 'Leave empty for a fresh random seed each run'), and neither submission set it, so the two runs are independent draws rather than a repeat. getJobs on one account CANNOT see the other's jobs - checked with organization=true, which also returns nothing, so the accounts are not in a shared Tamarind organisation. Always read the 'account' field before acting on a job name.",
-  "target": {"source": "gc_project/target_457.fasta residues 15-311 (297 aa, includes loops unresolved in 5LJY)", "hotspot_numbering": "1-indexed position on the 297 aa sequence = 5LJY PDB number - 14",
-    "independently_verified": "The 297 aa targetSequence in mosaic_inputs.json is byte-identical to residues 15-311 of data/target/Gc_ectodomain_649_1105.fasta, and all 19 hotspots were checked residue by residue (not just by arithmetic) against that construct."},
-  "settings_common": {"binderLength": 100, "numDesigns": 10, "noCysteine": true, "coldspots": "not supported by this tool, not passed",
-    "lossTerms": {"Binder-target contact": 1.0, "Within-binder contact": 1.0, "Within-binder PAE": 0.4, "pLDDT": 0.1, "Target-to-binder PAE": 0.05, "Binder-to-target PAE": 0.05, "ipTM": 0.025, "pTM energy": 0.025, "ProteinMPNN recovery": 0.5},
-    "assumption": "ProteinMPNN recovery weight 0.5 was specified by the user; no SolubleMPNN term exists in this tool",
-    "api_format_note": "mosaicLossTerms must be sent as an ARRAY of {term, weight} rows, not an object keyed by term name. An object is rejected by validateJob with 'must be an array'."},
-  "jobs": [
-    {"account": "colleague", "name": "gc-mosaic-epi1-n10", "type": "mosaic-hallucinate", "status": "In Queue", "created": "2026-11-28 16:32:57", "hotspots_seq": "A71,A80,A81,A83,A86,A88,A123,A125", "hotspots_pdb": "A85,A94,A95,A97,A100,A102,A137,A139"},
-    {"account": "colleague", "name": "gc-mosaic-epi2-n10", "type": "mosaic-hallucinate", "status": "In Queue", "created": "2026-11-28 16:32:59", "hotspots_seq": "A51,A53,A54,A55,A133,A134,A136,A138,A179,A180,A181", "hotspots_pdb": "A65,A67,A68,A69,A147,A148,A150,A152,A193,A194,A195"},
-    {"account": "colleague", "name": "gc-stratA-biophi-baseline", "type": "biophi", "status": "Complete", "created": "2026-11-28 15:58:10", "completed": "2026-11-28 16:00:48", "scoring_only": true,
-     "result": {"Heavy_OASIS_Identity": 0.933, "Heavy_OASIS_Percentile": 0.822, "Light_Oasis_Identity": 1.0, "Light_OASIS_Percentile": 1.0}},
-
-    {"account": "martin", "name": "gc-mosaic-epi1-n10", "type": "mosaic-hallucinate", "status": "In Queue", "created": "2026-11-28 17:04:59", "submitted_via": "MCP submitJob, submitId martin-gc-mosaic-epi1-n10-20261128", "hotspots_seq": "A71,A80,A81,A83,A86,A88,A123,A125", "hotspots_pdb": "A85,A94,A95,A97,A100,A102,A137,A139", "validated_before_submit": true},
-    {"account": "martin", "name": "gc-mosaic-epi2-n10", "type": "mosaic-hallucinate", "status": "In Queue", "created": "2026-11-28 17:05:00", "submitted_via": "MCP submitJob, submitId martin-gc-mosaic-epi2-n10-20261128", "hotspots_seq": "A51,A53,A54,A55,A133,A134,A136,A138,A179,A180,A181", "hotspots_pdb": "A65,A67,A68,A69,A147,A148,A150,A152,A193,A194,A195", "validated_before_submit": true}
-  ],
-  "superseded_not_submitted": ["gc-mosaic-epi1-len100 (100 designs)", "gc-mosaic-epi2-len100 (100 designs)"],
-  "superseded_reason": "estimated 30 h, over the 4 h free-tier limit (HTTP 400)",
-  "scaling_finding_not_yet_used": {
-    "summary": "The 4 h free-tier cap is PER JOB, and the chosen model decides how the designs are packed into jobs. Boltz-2 and AlphaFold run all N designs as ONE job, so runtime grows with N and the cap binds at roughly 13 designs. Protenix runs each design as its OWN 18 min job, so the cap never binds.",
-    "measured_with_estimateTime": {"Boltz-2": {"10": "1 job, 3.0 h", "30": "1 job, 9.0 h", "50": "1 job, 15.0 h", "100": "1 job, 1.3 days"},
-                                   "Protenix": {"10": "10 jobs x 18 min", "30": "30 jobs x 18 min", "50": "50 jobs x 18 min", "100": "100 jobs x 18 min"},
-                                   "AlphaFold": {"10": "1 job, 3.0 h"}},
-    "status": "validateJob confirms Protenix at 50 designs is valid on the free tier. NOT submitted - the Boltz-2 10-design runs above were chosen instead. Account job quota is 200.",
-    "why_it_would_matter": "Mosaic exposes model = Boltz-2 | Protenix | AlphaFold | OpenDDE. Changing the model changes the loss landscape the design is optimised against, which decorrelates failure modes far more than a fresh seed does (docs/physics.md section 5). Running Protenix against the colleague's Boltz-2 would support a genuine cross-model agreement claim; two Boltz-2 runs do not."
+ "platform": "Tamarind Bio (mosaic-hallucinate, model Boltz-2)",
+ "note": "Tamarind identifies jobs by job name; no separate numeric ID is returned. Estimated runtime from estimateTime: 10800 s (3.0 h) per job (a constant per-design estimate of 18 min, not a measurement). Account tier reported: Free.",
+ "target": {
+  "source": "gc_project/target_457.fasta residues 15-311 (297 aa, includes loops unresolved in 5LJY)",
+  "hotspot_numbering": "1-indexed position on the 297 aa sequence = 5LJY PDB number - 14"
+ },
+ "settings_common": {
+  "binderLength": 100,
+  "numDesigns": 10,
+  "noCysteine": true,
+  "coldspots": "not supported by this tool, not passed",
+  "lossTerms": {
+   "Binder-target contact": 1.0,
+   "Within-binder contact": 1.0,
+   "Within-binder PAE": 0.4,
+   "pLDDT": 0.1,
+   "Target-to-binder PAE": 0.05,
+   "Binder-to-target PAE": 0.05,
+   "ipTM": 0.025,
+   "pTM energy": 0.025,
+   "ProteinMPNN recovery": 0.5
+  },
+  "assumption": "ProteinMPNN recovery weight 0.5 was specified by the user; no SolubleMPNN term exists in this tool"
+ },
+ "jobs": [
+  {
+   "name": "gc-mosaic-epi1-n10",
+   "type": "mosaic-hallucinate",
+   "status": "In Queue",
+   "created": "2026-11-28 16:32:57",
+   "hotspots_seq": "A71,A80,A81,A83,A86,A88,A123,A125",
+   "hotspots_pdb": "A85,A94,A95,A97,A100,A102,A137,A139"
+  },
+  {
+   "name": "gc-mosaic-epi2-n10",
+   "type": "mosaic-hallucinate",
+   "status": "In Queue",
+   "created": "2026-11-28 16:32:59",
+   "hotspots_seq": "A51,A53,A54,A55,A133,A134,A136,A138,A179,A180,A181",
+   "hotspots_pdb": "A65,A67,A68,A69,A147,A148,A150,A152,A193,A194,A195"
+  },
+  {
+   "name": "gc-stratA-biophi-baseline",
+   "type": "biophi",
+   "status": "Complete",
+   "created": "2026-11-28 15:58:10",
+   "completed": "2026-11-28 16:00:48",
+   "scoring_only": true,
+   "result": {
+    "Heavy_OASIS_Identity": 0.933,
+    "Heavy_OASIS_Percentile": 0.822,
+    "Light_Oasis_Identity": 1.0,
+    "Light_OASIS_Percentile": 1.0
+   }
+  },
+  {
+   "name": "gc-tamarind-boltzgen-epi1",
+   "type": "boltzgen",
+   "status": "In Queue",
+   "mode": "binderType=yaml, protocol=protein-anything, numDesigns=15, budget=15, omitAAs=C",
+   "hotspots_pdb": "95,97,100,102",
+   "not_binding": "19 glycan coldspots",
+   "files": [
+    "gc_tamarind_boltzgen_epi1.yaml",
+    "5LJY.cif"
+   ],
+   "estimated_runtime": "24 min (constant estimate)"
+  },
+  {
+   "name": "gc-tamarind-boltzgen-epi2",
+   "type": "boltzgen",
+   "status": "In Queue",
+   "mode": "binderType=yaml, protocol=protein-anything, numDesigns=15, budget=15, omitAAs=C",
+   "hotspots_pdb": "67,68,148,150,195",
+   "not_binding": "19 glycan coldspots",
+   "files": [
+    "gc_tamarind_boltzgen_epi2.yaml",
+    "5LJY.cif"
+   ],
+   "estimated_runtime": "24 min (constant estimate)"
+  },
+  {
+   "name": "gc-tamarind-boltzgen-epi1-n50",
+   "type": "boltzgen",
+   "status": "submitted (In Queue)",
+   "mode": "binderType=yaml, protocol=protein-anything, numDesigns=50, budget=50, omitAAs=C",
+   "hotspots_pdb": "95,97,100,102",
+   "not_binding": "19 glycan coldspots",
+   "files": [
+    "gc_tamarind_boltzgen_epi1.yaml",
+    "5LJY.cif"
+   ],
+   "estimated_runtime": "4764 s (1.3 h), constant per-design estimate"
+  },
+  {
+   "name": "gc-tamarind-boltzgen-epi2-n50",
+   "type": "boltzgen",
+   "status": "submitted (In Queue)",
+   "mode": "binderType=yaml, protocol=protein-anything, numDesigns=50, budget=50, omitAAs=C",
+   "hotspots_pdb": "67,68,148,150,195",
+   "not_binding": "19 glycan coldspots",
+   "files": [
+    "gc_tamarind_boltzgen_epi2.yaml",
+    "5LJY.cif"
+   ],
+   "estimated_runtime": "4764 s (1.3 h), constant per-design estimate"
   }
+ ],
+ "superseded_not_submitted": [
+  "gc-mosaic-epi1-len100 (100 designs)",
+  "gc-mosaic-epi2-len100 (100 designs)"
+ ],
+ "superseded_reason": "estimated 30 h, over the 4 h free-tier limit (HTTP 400)"
 }

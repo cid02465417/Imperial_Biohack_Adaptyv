@@ -1,0 +1,5 @@
+biopython
+numpy
+# Modal steps only:
+# modal==1.6.4
+# Strategy A only (separate venv): sapiens

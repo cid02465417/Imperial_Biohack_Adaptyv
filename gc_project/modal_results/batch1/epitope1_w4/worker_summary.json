@@ -1,0 +1,1 @@
+{"name": "epitope1_w4", "epitope": "epitope1", "returncode": 0, "gpu": "NVIDIA H100 80GB HBM3, 81559 MiB, 620.70.06", "seconds": 1730.5, "hotspots": "95,97,100,102", "num_designs": 50, "metrics_present": true}

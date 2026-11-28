@@ -1,0 +1,55 @@
+{
+ "epitope1": {
+  "hotspots": "95,97,100,102",
+  "max_ca_span_A": 14.7,
+  "excluded_near_coldspot": [],
+  "residues": {
+   "95": {
+    "aa": "E",
+    "contact_pairs": 44
+   },
+   "97": {
+    "aa": "P",
+    "contact_pairs": 30
+   },
+   "100": {
+    "aa": "T",
+    "contact_pairs": 28
+   },
+   "102": {
+    "aa": "K",
+    "contact_pairs": 52
+   }
+  }
+ },
+ "epitope2": {
+  "hotspots": "67,68,148,150,195",
+  "max_ca_span_A": 10.7,
+  "excluded_near_coldspot": [
+   65,
+   193
+  ],
+  "residues": {
+   "67": {
+    "aa": "D",
+    "contact_pairs": 24
+   },
+   "68": {
+    "aa": "V",
+    "contact_pairs": 6
+   },
+   "148": {
+    "aa": "I",
+    "contact_pairs": 3
+   },
+   "150": {
+    "aa": "T",
+    "contact_pairs": 12
+   },
+   "195": {
+    "aa": "G",
+    "contact_pairs": 16
+   }
+  }
+ }
+}
