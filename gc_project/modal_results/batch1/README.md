@@ -8,3 +8,8 @@ Spec: `5LJY.cif` chain A, `include res_index 15..311`, tight hotspots (epitope 1
   Modal volume and were downloaded locally; no metrics were computed for them).
 * Epitope 1: 150 designs, i_pTM >= 0.5 for 7 (max 0.814); epitope 2: 100 designs, i_pTM >= 0.5 for 4 (max 0.620). All 250: 0 Cys, 80-120 aa, unique.
 * `top_i_pTM_ge_0.5_cif/`: the refolded complexes of those 11 designs (i_pTM = BoltzGen `design_to_target_iptm`). The other ~258 MB of structures are not in git.
+
+## Update 19:08 - batch 1 completed
+The 3 workers that stopped before the analysis step (epitope1_w2, epitope2_w1, epitope2_w2) were resumed in the second Modal workspace with
+`boltzgen run --reuse` (their folders were re-uploaded; backbones and refolds were reused, only analysis and filtering ran, about 7.5 min on 1 H100 each).
+`../../boltzgen_modal_batch1_raw.csv` now holds all 8 workers = 400 designs with metrics.

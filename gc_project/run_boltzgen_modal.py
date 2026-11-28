@@ -172,7 +172,7 @@ def merge_run(run_id: str) -> str:
 
 @app.local_entrypoint()
 def main(sanity: bool = False, full: bool = False, confirm: bool = False, download: bool = False, run_id: str = "",
-         designs_per_worker: int = 50, prune_epitope2_coldspots: bool = False, tight: bool = True, workers_per_epitope: int = 4):
+         designs_per_worker: int = 50, prune_epitope2_coldspots: bool = False, tight: bool = True, workers_per_epitope: int = 4, only: str = ""):
     if sum([sanity, full, download]) != 1:
         raise SystemExit("choose exactly one of --sanity, --full (with --confirm), --download")
     if download:
@@ -200,6 +200,10 @@ def main(sanity: bool = False, full: bool = False, confirm: bool = False, downlo
         rid = run_id or f"full_{stamp}"
         jobs = [job(rid, f"epitope1_w{i}", "epitope1", designs_per_worker) for i in range(1, workers_per_epitope + 1)] + \
                [job(rid, f"epitope2_w{i}", "epitope2", designs_per_worker) for i in range(1, workers_per_epitope + 1)]
+    if only:  # resume: keep only these worker names (their folders were uploaded to the volume under <run_id>/<name>; --reuse continues them)
+        keep = set(only.split(","))
+        jobs = [j for j in jobs if j["name"] in keep]
+        assert len(jobs) == len(keep), f"unknown worker names in --only: {keep - {j['name'] for j in jobs}}"
     print(f"run_id={rid} app={app.name} gpus={GPUS} workers={len(jobs)} designs/worker={[j['num_designs'] for j in jobs]}")
     if full:
         # .spawn() submits every worker at once; with `modal run --detach` they keep running after this process ends.
