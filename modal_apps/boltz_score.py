@@ -2,7 +2,8 @@
 
     modal run modal_apps/boltz_score.py::warm        # once: cache Boltz weights
     modal run modal_apps/boltz_score.py::prepare_msa # once: build the target MSA
-    modal run modal_apps/boltz_score.py --csv designs/generated.csv
+    modal run modal_apps/boltz_score.py::main --csv designs/generated.csv
+    modal run modal_apps/boltz_score.py::candidates --which clean   # gc_project/candidates/
 
 This is the step that benefits most from Modal: predicting N designs in complex
 with Gc is embarrassingly parallel, so `.map()` fans it across N containers.
@@ -203,17 +204,29 @@ def score_one(job: dict) -> dict:
         )
         summary = pred / f"{name}_model_0_10_10.txt"
         if summary.exists():
+            # Parse by header name, not column index, so a changed ipsae.py layout
+            # cannot silently shift the numbers. Keep the stronger A->B / B->A row.
+            lines = [l.split() for l in summary.read_text().splitlines() if l.strip()]
+            hdr = next((f for f in lines if "ipSAE" in f and "Type" in f), None)
             best = None
-            for line in summary.read_text().splitlines():
-                f = line.split()
-                if len(f) > 5 and f[4] == "max":
+            if hdr:
+                ix = {h: i for i, h in enumerate(hdr)}
+                for f in lines:
+                    if f is hdr or len(f) <= ix["ipSAE"] or f[ix["Type"]] != "max":
+                        continue
                     try:
-                        v = float(f[5])
+                        v = float(f[ix["ipSAE"]])
                     except ValueError:
                         continue
-                    if best is None or v > best:
-                        best = v
-            out["ipsae"] = best
+                    if best is None or v > best[0]:
+                        best = (v, {k: f[ix[k]] for k in ("nres1", "nres2", "pDockQ", "pDockQ2", "LIS")
+                                    if k in ix and ix[k] < len(f)})
+            if best:
+                out["ipsae"] = best[0]
+                out.update({k: float(v) for k, v in best[1].items()})
+            else:
+                out["ipsae"] = None
+                out["error"] = "could not parse ipsae summary"
         else:
             out["ipsae"] = None
             out["error"] = f"ipsae produced no summary: {(ip.stderr or ip.stdout)[-300:]}"
@@ -225,25 +238,27 @@ def score_one(job: dict) -> dict:
     return out
 
 
-@app.local_entrypoint()
-def main(
-    csv: str = "designs/generated.csv",
-    out_csv: str = "designs/ranked.csv",
-    limit: int = 0,
-    recycling: int = 3,
-    diffusion_samples: int = 1,
-):
+META_COLS = ["aimed_epitope", "bound_site", "relation", "i_pTM", "min_pae",
+             "n_coldspots", "flag_ig_like", "flag_ubiq_like", "source"]
+OUT_COLS = ["name", "sequence", "length", "ipsae", "nres1", "nres2", "iptm",
+            "pair_iptm_AB", "ptm", "complex_plddt", "complex_iplddt",
+            "confidence_score", "pDockQ", "pDockQ2", "LIS", "site", "method", "error"]
+
+
+def _run(csv, out_csv, limit=0, recycling=3, diffusion_samples=1):
     import csv as csvmod
 
     rows = list(csvmod.DictReader(pathlib.Path(csv).open(newline="")))
     if limit:
         rows = rows[:limit]
+    names = [r["name"] for r in rows]
+    assert len(set(map(_safe, names))) == len(names), "design names collide after sanitising"
     jobs = [
         {"name": r["name"], "sequence": r["sequence"],
          "recycling": recycling, "diffusion_samples": diffusion_samples}
         for r in rows if r.get("sequence")
     ]
-    print(f"scoring {len(jobs)} designs across Modal containers...")
+    print(f"scoring {len(jobs)} designs from {csv} across Modal containers...")
 
     meta = {r["name"]: r for r in rows}
     results = []
@@ -254,26 +269,63 @@ def main(
         src = meta.get(res["name"], {})
         res.setdefault("site", src.get("site", ""))
         res.setdefault("method", src.get("method", "boltzgen"))
+        for k in META_COLS:
+            if k in src:
+                res.setdefault(k, src[k])
         if not res.get("sequence"):
             res["sequence"] = src.get("sequence", "")
         results.append(res)
         flag = "ok " if res.get("ok") else "ERR"
         print(f"  [{flag}] {res['name']}  ipsae={res.get('ipsae')}  iptm={res.get('iptm')}"
+              f"  nres={res.get('nres1')}/{res.get('nres2')}"
               + (f"  {res['error'][:120]}" if res.get("error") else ""))
 
     good = [r for r in results if r.get("ok")]
     good.sort(key=lambda r: (r.get("ipsae") is None, -(r.get("ipsae") or 0)))
     dest = pathlib.Path(out_csv)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    cols = ["name", "sequence", "length", "site", "method", "ipsae", "iptm",
-            "pair_iptm_AB", "ptm", "complex_plddt", "complex_iplddt",
-            "confidence_score", "error"]
     with dest.open("w", newline="") as fh:
-        w = csvmod.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
+        w = csvmod.DictWriter(fh, fieldnames=OUT_COLS + META_COLS, extrasaction="ignore")
         w.writeheader()
         for r in good:
             w.writerow(r)
     print(f"\n{len(good)}/{len(jobs)} scored -> {dest}")
     if good:
         print(f"best ipSAE: {good[0].get('ipsae')}  ({good[0]['name']})")
+    return good
+
+
+@app.local_entrypoint()
+def main(
+    csv: str = "designs/generated.csv",
+    out_csv: str = "designs/ranked.csv",
+    limit: int = 0,
+    recycling: int = 3,
+    diffusion_samples: int = 1,
+):
+    _run(csv, out_csv, limit, recycling, diffusion_samples)
     print("\nNext:  python3 scripts/make_submission.py --score-column ipsae")
+
+
+@app.local_entrypoint()
+def candidates(
+    which: str = "clean",   # clean | flagged | both  (clean always runs first)
+    limit: int = 0,         # 0 = all; use 5 first
+    recycling: int = 3,
+    diffusion_samples: int = 1,
+):
+    """Score gc_project/candidates/ lists. Writes designs/ranked_<set>.csv.
+
+        modal run modal_apps/boltz_score.py::candidates --limit 5
+        modal run modal_apps/boltz_score.py::candidates --which clean
+        modal run modal_apps/boltz_score.py::candidates --which flagged   # 200 designs, costs more
+        modal run modal_apps/boltz_score.py::candidates --which both
+    """
+    base = pathlib.Path(__file__).resolve().parent.parent
+    sets = {"clean": "candidates_clean", "flagged": "candidates_flagged_ig_ubiquitin"}
+    order = ["clean", "flagged"] if which == "both" else [which]
+    for k in order:
+        stem = sets[k]
+        _run(str(base / "gc_project" / "candidates" / f"{stem}.csv"),
+             str(base / "designs" / f"ranked_{k}.csv"),
+             limit, recycling, diffusion_samples)

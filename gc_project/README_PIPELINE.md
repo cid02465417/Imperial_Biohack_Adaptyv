@@ -83,3 +83,20 @@ python -I gc_project/make_candidate_lists.py --cross friendA_out/cross_friendA.c
 * Gate B and the cross-epitope check look at the **refolded BoltzGen complex only**; nothing was validated by an independent predictor yet (Boltz-2 / ipSAE on the lists is the next step, handled by a teammate).
 * No design was tested experimentally. "Clean" means: passes our developability and geometry rules and is not similar to an antibody or ubiquitin, not that it binds.
 * Epitope 2 comes from the Puumala Gc / Fab 4G2 structure mapped onto Hantaan Gc, so it is less certain than Epitope 1.
+
+## 7. Score the candidate lists on Modal (Boltz-2 + ipSAE)
+
+```bash
+pip install modal==1.6.4 && modal setup          # once; --profile picks the billed workspace
+modal run modal_apps/boltz_score.py::warm        # once per workspace: cache weights
+modal run modal_apps/boltz_score.py::prepare_msa # once per workspace: target MSA
+modal run modal_apps/boltz_score.py::candidates --limit 5            # smoke test, clean list
+modal run modal_apps/boltz_score.py::candidates --which clean        # 39 designs -> designs/ranked_clean.csv
+modal run modal_apps/boltz_score.py::candidates --which flagged      # 200 designs -> designs/ranked_flagged.csv
+```
+
+`--which both` runs clean first, then flagged. Output is ranked by ipSAE and carries `nres1`/`nres2`
+(an ipSAE of 0 with `nres1=nres2=0` means no interface was predicted, a real zero) plus the audit columns
+(`aimed_epitope`, `i_pTM`, flags). The entrypoint is `::main` for a generic CSV and `::candidates` for these lists.
+Target is the full 457-aa ectodomain, not the 15-311 crop the designs were made against. ipSAE is a relative
+ranking with no pass threshold, and Boltz-2 is related to BoltzGen, so this is not independent validation.
