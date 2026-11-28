@@ -42,7 +42,7 @@ COLDSPOTS_19 = "34,191,203,204,207,273,274,277,278,280,282,283,284,292,294,296,2
 COLDSPOTS_EPI2_PRUNED = "34,203,204,207,273,274,277,278,280,282,283,284,296,297,298,299"
 CIF_NAME = "5LJY.cif"
 
-app = modal.App("gc-boltzgen", image=image)
+app = modal.App(os.environ.get("BG_APP", "gc-boltzgen"), image=image)
 vol = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
 
 
@@ -172,7 +172,7 @@ def merge_run(run_id: str) -> str:
 
 @app.local_entrypoint()
 def main(sanity: bool = False, full: bool = False, confirm: bool = False, download: bool = False, run_id: str = "",
-         designs_per_worker: int = 50, prune_epitope2_coldspots: bool = False, tight: bool = True):
+         designs_per_worker: int = 50, prune_epitope2_coldspots: bool = False, tight: bool = True, workers_per_epitope: int = 4):
     if sum([sanity, full, download]) != 1:
         raise SystemExit("choose exactly one of --sanity, --full (with --confirm), --download")
     if download:
@@ -198,9 +198,9 @@ def main(sanity: bool = False, full: bool = False, confirm: bool = False, downlo
         if not confirm:
             raise SystemExit("--full launches 8 GPUs; add --confirm")
         rid = run_id or f"full_{stamp}"
-        jobs = [job(rid, f"epitope1_w{i}", "epitope1", designs_per_worker) for i in range(1, 5)] + \
-               [job(rid, f"epitope2_w{i}", "epitope2", designs_per_worker) for i in range(1, 5)]
-    print(f"run_id={rid} gpus={GPUS} workers={len(jobs)} designs/worker={[j['num_designs'] for j in jobs]}")
+        jobs = [job(rid, f"epitope1_w{i}", "epitope1", designs_per_worker) for i in range(1, workers_per_epitope + 1)] + \
+               [job(rid, f"epitope2_w{i}", "epitope2", designs_per_worker) for i in range(1, workers_per_epitope + 1)]
+    print(f"run_id={rid} app={app.name} gpus={GPUS} workers={len(jobs)} designs/worker={[j['num_designs'] for j in jobs]}")
     if full:
         # .spawn() submits every worker at once; with `modal run --detach` they keep running after this process ends.
         calls = [(j["name"], boltzgen_worker.spawn(j)) for j in jobs]
