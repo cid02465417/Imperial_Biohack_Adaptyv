@@ -79,6 +79,32 @@
     "5LJY.cif"
    ],
    "estimated_runtime": "24 min (constant estimate)"
+  },
+  {
+   "name": "gc-tamarind-boltzgen-epi1-n50",
+   "type": "boltzgen",
+   "status": "submitted (In Queue)",
+   "mode": "binderType=yaml, protocol=protein-anything, numDesigns=50, budget=50, omitAAs=C",
+   "hotspots_pdb": "95,97,100,102",
+   "not_binding": "19 glycan coldspots",
+   "files": [
+    "gc_tamarind_boltzgen_epi1.yaml",
+    "5LJY.cif"
+   ],
+   "estimated_runtime": "4764 s (1.3 h), constant per-design estimate"
+  },
+  {
+   "name": "gc-tamarind-boltzgen-epi2-n50",
+   "type": "boltzgen",
+   "status": "submitted (In Queue)",
+   "mode": "binderType=yaml, protocol=protein-anything, numDesigns=50, budget=50, omitAAs=C",
+   "hotspots_pdb": "67,68,148,150,195",
+   "not_binding": "19 glycan coldspots",
+   "files": [
+    "gc_tamarind_boltzgen_epi2.yaml",
+    "5LJY.cif"
+   ],
+   "estimated_runtime": "4764 s (1.3 h), constant per-design estimate"
   }
  ],
  "superseded_not_submitted": [
