@@ -30,11 +30,18 @@ TIMEOUT_H = int(os.environ.get("TIMEOUT_H", 20))
 VOLUME_NAME = "gc-bindcraft-out"
 TARGET_PDB = HERE / "target_crop_15_311.pdb"
 
-COLDSPOTS = "A34,A86,A90,A107,A129,A191,A203,A204,A207,A273,A274,A277,A278,A280,A282,A283,A284,A292,A294,A296,A297,A298,A299"
+# Glycan coldspots only. A86/A90/A107/A129 were removed: they sit 1.3-3.3 A from hotspots A85/A94 (epitope 1) and repel the binder
+# from the middle of the site. Coldspots closer than 8 A to a hotspot of the SAME epitope are dropped per epitope
+# (epitope 2: A191 4.2 A from A193, A292 4.0 A from A65, A294 7.4 A from hotspots), so the lists differ per epitope.
+COLDSPOTS = {
+    "epitope1": "A34,A191,A203,A204,A207,A273,A274,A277,A278,A280,A282,A283,A284,A292,A294,A296,A297,A298,A299",
+    "epitope2": "A34,A203,A204,A207,A273,A274,A277,A278,A280,A282,A283,A284,A296,A297,A298,A299",
+}
 EPITOPES = {
     "epitope1": "A85,A94,A95,A97,A100,A102,A137,A139",
     "epitope2": "A65,A67,A68,A69,A147,A148,A150,A152,A193,A194,A195",
 }
+WORKERS_PER_GPU = int(os.environ.get("WORKERS_PER_GPU", 1))   # BC2 default is 'auto' (3 packed on one A100-80GB)
 BINDER_LENGTHS = [80, 120]
 OMIT = {"C": 0}                       # aa_bias: 0 = excluded
 MPNN_VARIANT = os.environ.get("MPNN_VARIANT", "negative")   # BC2 default; neutral | negative | positive
@@ -89,6 +96,7 @@ def run_worker(job: dict) -> dict:
         "number_of_final_designs": job["n_designs"],
         "max_trajectories": job["max_trajectories"],
         "campaign_seed": job["seed"],
+        "workers_per_gpu": job["workers_per_gpu"],
     }
     Path("/tmp/settings.json").write_text(json.dumps(settings, indent=2))
     gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
@@ -98,6 +106,7 @@ def run_worker(job: dict) -> dict:
     print("GPU:", gpu, "| jax:", jax_info.stdout.strip(), jax_info.stderr.strip()[-300:], flush=True)
     print(json.dumps(settings, indent=2), flush=True)
 
+    traj_log = []
     stop = threading.Event()
     th = threading.Thread(target=_committer, args=(stop,), daemon=True)
     th.start()
@@ -106,7 +115,10 @@ def run_worker(job: dict) -> dict:
         proc = subprocess.Popen(["bindcraft", "design", "/tmp/settings.json"], stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True)
         for line in proc.stdout:
-            print(line, end="", flush=True)
+            el = time.time() - t0
+            print(f"[{el:7.0f}s] {line}", end="", flush=True)
+            if line.startswith("=== trajectory") or " design stage " in line or "passed all" in line or "accepted" in line.lower():
+                traj_log.append(f"[{el:6.0f}s] {line.strip()[:170]}")
         rc = proc.wait()
     finally:
         stop.set()
@@ -116,7 +128,8 @@ def run_worker(job: dict) -> dict:
     trajs = _read_csv(f"{folder}/1_Trajectories/!_Trajectories.csv")
     return {"name": name, "epitope": job["epitope"], "seed": job["seed"], "returncode": rc, "gpu": gpu,
             "jax": jax_info.stdout.strip(), "seconds": round(time.time() - t0, 1), "folder": folder,
-            "n_trajectories": len(trajs), "n_refolded": len(refolded), "n_ranked": len(ranked),
+            "n_trajectories": len(trajs), "n_refolded": len(refolded), "n_ranked": len(ranked), "traj_log": traj_log,
+            "workers_per_gpu": job["workers_per_gpu"], "coldspots": job["coldspots"],
             "ranked_sequences": [r.get("Binder_Sequence", "") for r in ranked],
             "refolded_columns": list(refolded[0].keys()) if refolded else [],
             "ranked_columns": list(ranked[0].keys()) if ranked else []}
@@ -143,8 +156,8 @@ def merge_run(run_id: str) -> str:
 
 def _job(run_id, epitope, seed, n_designs, max_traj, pdb_text):
     return {"run_id": run_id, "epitope": epitope, "seed": seed, "n_designs": n_designs, "max_trajectories": max_traj,
-            "hotspots": EPITOPES[epitope], "coldspots": COLDSPOTS, "lengths": BINDER_LENGTHS, "aa_bias": OMIT,
-            "mpnn_variant": MPNN_VARIANT, "pdb_text": pdb_text}
+            "hotspots": EPITOPES[epitope], "coldspots": COLDSPOTS[epitope], "lengths": BINDER_LENGTHS, "aa_bias": OMIT,
+            "mpnn_variant": MPNN_VARIANT, "workers_per_gpu": WORKERS_PER_GPU, "pdb_text": pdb_text}
 
 
 @app.local_entrypoint()
@@ -164,7 +177,9 @@ def main(smoke_test: bool = False, full: bool = False, download: bool = False, r
     stamp = time.strftime("%y%m%d%H%M")
     if smoke_test:
         run_id = run_id or f"smoke_{stamp}"
-        jobs = [_job(run_id, "epitope1", 1001, 2, max_trajectories or 30, pdb_text)]
+        # 2 GPUs, one per epitope; 2 accepted designs wanted but acceptance (i_pTM >= 0.7) is unlikely, so the run is capped
+        cap = max_trajectories or 12
+        jobs = [_job(run_id, "epitope1", 1001, 2, cap, pdb_text), _job(run_id, "epitope2", 2001, 2, cap, pdb_text)]
     else:
         run_id = run_id or f"full_{stamp}"
         cap = max_trajectories or 1500
@@ -177,7 +192,10 @@ def main(smoke_test: bool = False, full: bool = False, download: bool = False, r
             print("WORKER FAILED:", repr(r))
             continue
         seqs = r["ranked_sequences"]
-        print(json.dumps({k: v for k, v in r.items() if k != "ranked_sequences"}, indent=1))
+        print(json.dumps({k: v for k, v in r.items() if k not in ("ranked_sequences", "traj_log")}, indent=1))
+        print("  trajectory log (elapsed since worker start):")
+        for ln in r["traj_log"][:40]:
+            print("   ", ln)
         for s in seqs:
             print(f"  accepted seq len={len(s)} cys={s.count('C')} {s}")
     print(f"volume: {VOLUME_NAME}/{run_id}   merge: modal run gc_project/run_bindcraft_modal.py --download --run-id {run_id}")
