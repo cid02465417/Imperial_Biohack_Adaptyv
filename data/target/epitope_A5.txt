@@ -1,0 +1,41 @@
+5LJY.pdb: 3 protein chain(s)
+  chain A:  374 residues  15-414  GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSID...
+  chain H:  113 residues  1-113  QVQLQESGPGLVKPSETLSLTCVVSGGSISSSNWWSWVRQ...
+  chain L:  107 residues  2-106  SELTQDPAVSVALGQTVRITCQGDSLRSYYASWYQQKPGQ...
+
+target (Gc) = chain A; binder (scFv A5) = chain(s) H, L
+numbering: UniProt P08668 number = PDB number + 648 (PDB 15-414 = UniProt 663-1062)
+
+Gc residues within 4.5 A of the scFv (24 residues):
+  residue      PDB  UniProt   min dist
+  R78           78      726   3.9 A
+  K82           82      730   3.48 A
+  T83           83      731   3.33 A
+  S84           84      732   3.36 A
+  F85           85      733   2.55 A
+  H86           86      734   3.46 A
+  K93           93      741   4.42 A
+  Y94           94      742   3.51 A
+  E95           95      743   2.52 A
+  Y96           96      744   4.12 A
+  P97           97      745   3.21 A
+  W98           98      746   3.73 A
+  T100         100      748   2.53 A
+  A101         101      749   3.64 A
+  K102         102      750   3.23 A
+  Y135         135      783   3.45 A
+  L136         136      784   4.09 A
+  D137         137      785   2.44 A
+  Q138         138      786   3.55 A
+  L139         139      787   3.05 A
+  P141         141      789   4.19 A
+  D232         232      880   3.96 A
+  G234         234      882   3.87 A
+  F235         235      883   4.27 A
+
+hotspot string, PDB numbering (for tools reading 5LJY.pdb):
+  A78,A82,A83,A84,A85,A86,A93,A94,A95,A96,A97,A98,A100,A101,A102,A135,A136,A137,A138,A139,A141,A232,A234,A235
+hotspot string, UniProt numbering (for tools indexing the 649-1105 construct):
+  A726,A730,A731,A732,A733,A734,A741,A742,A743,A744,A745,A746,A748,A749,A750,A783,A784,A785,A786,A787,A789,A880,A882,A883
+ranges (PDB): 78, 82-86, 93-102, 135-141, 232-235
+ranges (UniProt): 726, 730-734, 741-750, 783-789, 880-883

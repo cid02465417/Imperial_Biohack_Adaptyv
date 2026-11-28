@@ -1,0 +1,60 @@
+=== Interface: chain A vs H+L in 5LJY.pdb ===
+
+buried surface area on the target side: 1080 A^2
+  reference: antibody-antigen interfaces typically bury 600-900 A^2 per side;
+  de novo miniprotein binders that work usually bury 700-1000 A^2.
+
+residue   UniProt    dSASA                      
+E95           743      130  ##########################
+K102          750      124  ########################
+P97           745      107  #####################
+T100          748       99  ###################
+D137          785       62  ############
+F85           733       59  ###########
+Y94           742       56  ###########
+K82           730       54  ##########
+L139          787       54  ##########
+D232          880       40  ########
+H86           734       39  #######
+F235          883       27  #####
+Y135          783       24  ####
+T83           731       22  ####
+P141          789       21  ####
+R78           726       19  ###
+W98           746       19  ###
+A101          749       19  ###
+S84           732       18  ###
+K233          881       16  ###
+Y96           744       13  ##
+Q138          786       13  ##
+G234          882       12  ##
+L136          784       10  ##
+F75           723        7  #
+K93           741        6  #
+H99           747        5  #
+K140          788        5  #
+
+top-6 hotspots by buried area (use these, not the closest-contact list):
+  PDB:     A85,A95,A97,A100,A102,A137
+  UniProt: A733,A743,A745,A748,A750,A785
+
+epitope shape: 28 residues, Rg 12.8 A, max span 43.0 A
+  43 A is wider than one miniprotein face (~20-25 A).
+  A single small binder cannot cover all of it - pick a sub-patch deliberately.
+
+best sub-patch for a binder of each size (sphere scan over epitope residue centres):
+  binder face     captures  of total   centred on
+  peptide ~16A        392A      36%   H747  (7 res, net -1)
+                E743 Y744 P745 W746 H747 T748 A749
+  mini ~22A           651A      60%   Y744  (14 res, net +1)
+                K730 T731 S732 F733 H734 K741 Y742 E743 Y744 P745 W746 H747 T748 Y783
+  VHH/scFv ~28A       886A      82%   W746  (19 res, net +2)
+                R726 K730 T731 S732 F733 H734 K741 Y742 E743 Y744 P745 W746 H747 T748 A749 K750 Y783 L784 D785
+  whole site         1080A     100%   T748  (28 res, net +3)
+                F723 R726 K730 T731 S732 F733 H734 K741 Y742 E743 Y744 P745 W746 H747 T748 A749 K750 Y783 L784 D785 Q786 L787 K788 P789 D880 K881 G882 F883
+
+composition: hydrophobic fraction 0.36 (typical surface ~0.30), 6 basic / 3 acidic, net +3
+  -> a complementary binder should run net acidic across its interface face.
+
+N-linked glycosylation sequons (N-X-S/T, X != P) across all 457 residues:
+  N928 (NTS)  37 A from the epitope centre

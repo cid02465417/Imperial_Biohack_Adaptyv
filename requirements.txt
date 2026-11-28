@@ -1,0 +1,8 @@
+# Laptop-side only (target prep, ranking, submission checks).
+# The design tools themselves - BindCraft, BoltzGen, RFdiffusion, ProteinMPNN,
+# Boltz-2 - run on the GPU machine; see notebooks/README.md.
+numpy>=1.24
+pandas>=2.0
+
+# To drive the GPU jobs (the tools themselves install inside the Modal image)
+modal>=0.64

@@ -1,0 +1,23 @@
+# Raw tool output - big, regenerable, keep local
+designs/logs/
+*.npz
+*.pkl
+
+# Predicted structures: keep the ones you cite in the pitch, ignore the rest
+predictions/
+*.cif.gz
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+
+# Modal/BoltzGen run outputs pulled back locally
+designs/generated.csv
+
+.DS_Store
