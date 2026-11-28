@@ -23,7 +23,7 @@ python3 scripts/make_boltzgen_spec.py  # the BoltzGen design spec
 Then read, in order:
 
 1. **[docs/submission-requirements.md](docs/submission-requirements.md)** — what we hand in and in what format
-2. **[docs/target-notes.md](docs/target-notes.md)** — the target, the epitope, the numbering traps, the post-fusion risk
+2. **[docs/target-notes.md](docs/target-notes.md)** — the target, the epitope, the numbering traps, the two conformations
 3. **[docs/physics.md](docs/physics.md)** — why this pipeline, what the scores mean, where it breaks
 4. **[modal_apps/README.md](modal_apps/README.md)** — the GPU half on Modal: runbook, costs, traps
 5. **[docs/site-rationale.md](docs/site-rationale.md)** — fill this in *as you go*; it is the pitch
@@ -197,12 +197,18 @@ so the epitope is `78..235` in all three. **But `Gc_crop.pdb` has no `SEQRES`
 records, and BoltzGen's PDB parser renumbers such files from 1**, which would
 shift every hotspot by 37 with no error. Feed BoltzGen `5LJZ.cif`, never the crop.
 
-**Conformation.** Both structures are *post-fusion* Gc; the soluble assay
-protein may not hold that shape. The brief asks us to say how our site choice
-deals with this. Our answer is in [docs/physics.md](docs/physics.md) §7: the
-best 22 Å sub-patch spans only 53 residues of sequence (UniProt 730–783), so it
-likely sits within one structural domain and survives domain rearrangement,
-whereas the full site drags in 880–883, ~150 residues away.
+**Conformation — the brief is wrong about this, in our favour.** The brief says
+both structures show Gc after fusion. They don't: superposing the 374 common CA
+atoms of 5LJY and 5LJZ gives **24.80 Å** RMSD, and the motion decomposes into
+**three rigid bodies** with domain III (RB2, residues 320–414) rotating **140°**.
+The two structures bracket the fusion transition.
+
+Both epitopes sit almost entirely in RB1 (23/24 and 16/17 residues), which holds
+its internal structure to ~1.5 Å. Epitope 1 under an RB1 fit: **1.89 Å, max
+3.7 Å**. So the transition moves the site without reshaping it — which answers
+the question the brief asks with a measurement rather than an argument. Details
+in [docs/target-notes.md](docs/target-notes.md) and
+[docs/physics.md](docs/physics.md) §7.
 
 **Correlated designs.** Only the top 20–50 rows are ever made. Fifty variants of
 one backbone fail together — effective independent trials

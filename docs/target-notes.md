@@ -35,16 +35,52 @@ than assuming it.
 
 | PDB | What | Resolution | Chains |
 |-----|------|-----------|--------|
-| 5LJZ | Gc alone, post-fusion | 1.6 Å | Gc |
-| 5LJY | Gc + antibody fragment scFv A5 | 3.0 Å | A = Gc (374 res modelled), H = VH (113), L = VL (107) |
+| 5LJZ | Gc alone, **post-fusion** (PDB title says so) | 1.6 Å | A = Gc (410 res modelled, 6–415) |
+| 5LJY | Gc + antibody fragment scFv A5 | 3.0 Å | A = Gc (374 res modelled, 15–414), H = VH (113), L = VL (107) |
 
-**Both are post-fusion.** Class II fusion proteins like Gc rearrange
-dramatically between pre- and post-fusion states. The soluble ectodomain in
-Adaptyv's assay is not guaranteed to be in the post-fusion conformation we are
-designing against — this is the single biggest risk in the whole challenge and
-the brief asks us to address it directly. A site that is contiguous in sequence
-and buried within one domain is less likely to be scrambled by a conformational
-change than one that straddles two domains.
+## The two structures are NOT the same conformation
+
+The challenge brief says "Both structures show Gc after fusion." **That is
+wrong**, and the correction is the strongest result we have.
+
+Superposing all 374 CA atoms common to 5LJY and 5LJZ chain A gives a global
+RMSD of **24.80 Å** — median per-residue deviation 17.2 Å, maximum 70.7 Å. That
+is not crystal packing; it is a different molecular shape.
+
+It is not a bookkeeping error either: the 374 residues pair by number with
+**zero residue-identity mismatches**, so the correspondence is correct.
+(Verified twice — once in `gc_project/prep_target.py`, once independently with
+a separate parser and Kabsch superposition.)
+
+The motion decomposes into **three rigid bodies**:
+
+| Body | Residues (PDB) | Internal CA RMSD | Rotation vs RB1 | Epitope 1 | Epitope 2 |
+|------|----------------|------------------|-----------------|-----------|-----------|
+| **RB1** | 63–85, 93–107, 130–154, 190–250, 255–296 | 1.41 Å | 0° (reference) | **23/24** | **16/17** |
+| RB2 | 320–414 | 0.78 Å | **140°** | 0/24 | 0/17 |
+| RB3 | 24–62, 155–187, 297–311 | 0.93 Å | 27° | 0/24 | 0/17 |
+
+RB2 is domain III, and a 140° fold-back of domain III is the hallmark of the
+class II fusion transition. So 5LJY captures Gc **before** that fold-back and
+5LJZ **after**: the two structures bracket the transition rather than both
+sitting after it.
+
+**Why this matters.** Both epitopes live almost entirely inside RB1, and RB1
+keeps its own internal structure to ~1.4–1.5 Å across the rearrangement.
+Epitope 1 checked under an RB1-only fit: **RMSD 1.89 Å, max 3.7 Å** —
+comparable to the domain's own 1.50 Å, and at 3.0 Å resolution a few tenths of
+that is coordinate noise.
+
+The rearrangement therefore *moves* the epitope through space but does not
+*reshape* it. A binder designed against the local geometry of this site should
+still fit whichever conformation the soluble assay protein adopts. That is the
+answer to the question the brief asks, measured on two crystal structures
+rather than argued from a model.
+
+Residual risk: the assay protein is a soluble His-tagged ectodomain at neutral
+pH, quoted at 52.5 kDa — consistent with a 457-residue *monomer*, so not the
+post-fusion trimer. We have shown the site survives this particular transition,
+not that it survives every state a monomer might adopt.
 
 ## The scFv A5 epitope (the known-bindable site)
 

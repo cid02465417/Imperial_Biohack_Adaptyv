@@ -158,24 +158,46 @@ Measured in `scripts/interface_analysis.py`, full numbers in
 
 Listed roughly in order of how much they should worry us.
 
-**The conformational ensemble.** Gc is a class II fusion protein: pre- and
-post-fusion are not perturbations of each other, but a large rearrangement in
-which domain III swings into a trimeric hairpin, triggered irreversibly by
-endosomal pH. Both 5LJY and 5LJZ are post-fusion. The assay protein is a
-soluble His-tagged ectodomain at neutral pH, quoted at 52.5 kDa — consistent
-with a 457-residue *monomer*, so not the post-fusion trimer. We characterise a
-response at one point in configuration space and measure it at another, with the
-weight connecting them unknown.
+**The conformational ensemble — this is now largely answered, not feared.**
 
-*Partial mitigation, and the numbers support it.* A sub-patch whose residues are
-close in **sequence** is likely contained within a single structural domain, and
-so survives rigid-body domain motion. The best 22 Å sub-patch spans UniProt
-**730–783 — 53 residues**. The full site drags in 880–883, roughly 150 residues
-away in sequence and far more likely to be relocated by a rearrangement.
+Gc is a class II fusion protein: pre- and post-fusion are not perturbations of
+each other but a large rearrangement in which domain III folds back, triggered
+irreversibly by endosomal pH. The challenge brief states that both available
+structures are post-fusion, which would leave us designing against one basin
+while the assay samples another, with the Boltzmann weight connecting them
+unknown.
 
-The sub-patch that maximises buried-area-per-size is also the one that minimises
-sequence span. Both arguments point the same way. **That coincidence is the
-strongest answer we have to the question the brief explicitly asks.**
+**The brief is wrong, and that is good news.** Superposing the 374 CA atoms
+common to 5LJY and 5LJZ chain A gives a global RMSD of **24.80 Å** (median
+per-residue deviation 17.2 Å, max 70.7 Å), with zero residue-identity
+mismatches across the pairing, so the correspondence is sound. The motion is
+not diffuse: it decomposes into **three rigid bodies**, with RB2 (residues
+320–414, i.e. domain III) rotating **140°** while preserving its own internal
+structure to 0.78 Å. 5LJY sits before the fold-back, 5LJZ after.
+
+So we do not have one basin and a guess — we have **two conformations, and the
+epitope's behaviour across them is measurable**. Both epitopes lie almost
+entirely in RB1 (23/24 and 16/17 residues), which holds its own structure to
+~1.4–1.5 Å. Epitope 1 under an RB1-only fit: **1.89 Å RMSD, max 3.7 Å**,
+comparable to the domain's own 1.50 Å and partly coordinate noise at 3.0 Å
+resolution.
+
+**→ The transition moves the site through space without reshaping it.** In the
+framing of §1, we are no longer extrapolating a response from one point in
+configuration space to another: we have evaluated it at two well-separated
+points and found the local geometry invariant. That is a measurement, and it is
+the strongest single result in this project.
+
+*What remains unresolved.* The assay protein is a soluble His-tagged ectodomain
+at neutral pH, quoted at 52.5 kDa — consistent with a 457-residue monomer, so
+not the post-fusion trimer. We have shown the site survives this particular
+transition; we have not shown it survives every state an isolated monomer might
+adopt. Say that plainly rather than overclaiming.
+
+*(An earlier draft argued this from sequence span — that the best sub-patch
+covers only 53 residues of sequence and so probably sits in one domain. That
+was a proxy for the rigid-body measurement above, which supersedes it. The
+conclusions agree.)*
 
 **Resolution.** 5LJY is 3.0 Å. Side-chain rotamers carry real uncertainty at
 that resolution, and hotspot identity depends on side chains. Our ΔSASA ranking

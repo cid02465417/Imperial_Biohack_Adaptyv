@@ -46,9 +46,15 @@ file they parse.
 | Novelty | How new the method is | `docs/site-rationale.md` |
 | Pitch | Clear, honest about what could fail | `docs/site-rationale.md` |
 
-Note the brief's own warning about the target: both available structures are
-**post-fusion** Gc, and the soluble protein in Adaptyv's assay may not hold that
-shape. We are explicitly asked to say how our choice of site deals with that.
+Note the brief's own warning about the target: it says both available structures
+are **post-fusion** Gc and the soluble assay protein may not hold that shape,
+and asks us to say how our choice of site deals with that.
+
+**We checked, and the brief is wrong.** 5LJY and 5LJZ differ by 24.80 Å CA RMSD
+and bracket the fusion transition; both epitopes sit in the rigid body that
+survives it. This is our answer to that judged point, and it is a measurement
+rather than a hedge — see [target-notes.md](target-notes.md) and
+[physics.md](physics.md) §7.
 
 ## Prizes (what the ranking is worth)
 
