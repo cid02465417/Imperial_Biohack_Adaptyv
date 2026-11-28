@@ -1,4 +1,4 @@
-﻿# gc_project - target prep and BindCraft2 on Modal
+# gc_project - target prep and BindCraft2 on Modal
 
 Added alongside the existing `scripts/` and `modal_apps/` (nothing there was changed). Run from this folder, in order:
 

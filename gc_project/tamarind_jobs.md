@@ -1,4 +1,4 @@
-﻿# Tamarind jobs (2026-11-28)
+# Tamarind jobs (2026-11-28)
 
 Tamarind identifies jobs by **job name** (no separate numeric ID is returned by the API).
 

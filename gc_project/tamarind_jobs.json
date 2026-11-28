@@ -1,4 +1,4 @@
-﻿{
+{
   "platform": "Tamarind Bio (mosaic-hallucinate, model Boltz-2)",
   "note": "Tamarind identifies jobs by job name; no separate numeric ID is returned. Estimated runtime from estimateTime: 10800 s (3.0 h) per job (a constant per-design estimate of 18 min, not a measurement). Account tier reported: Free.",
   "target": {"source": "gc_project/target_457.fasta residues 15-311 (297 aa, includes loops unresolved in 5LJY)", "hotspot_numbering": "1-indexed position on the 297 aa sequence = 5LJY PDB number - 14"},
