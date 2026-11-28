@@ -1,16 +1,89 @@
 {
-  "platform": "Tamarind Bio (mosaic-hallucinate, model Boltz-2)",
-  "note": "Tamarind identifies jobs by job name; no separate numeric ID is returned. Estimated runtime from estimateTime: 10800 s (3.0 h) per job (a constant per-design estimate of 18 min, not a measurement). Account tier reported: Free.",
-  "target": {"source": "gc_project/target_457.fasta residues 15-311 (297 aa, includes loops unresolved in 5LJY)", "hotspot_numbering": "1-indexed position on the 297 aa sequence = 5LJY PDB number - 14"},
-  "settings_common": {"binderLength": 100, "numDesigns": 10, "noCysteine": true, "coldspots": "not supported by this tool, not passed",
-    "lossTerms": {"Binder-target contact": 1.0, "Within-binder contact": 1.0, "Within-binder PAE": 0.4, "pLDDT": 0.1, "Target-to-binder PAE": 0.05, "Binder-to-target PAE": 0.05, "ipTM": 0.025, "pTM energy": 0.025, "ProteinMPNN recovery": 0.5},
-    "assumption": "ProteinMPNN recovery weight 0.5 was specified by the user; no SolubleMPNN term exists in this tool"},
-  "jobs": [
-    {"name": "gc-mosaic-epi1-n10", "type": "mosaic-hallucinate", "status": "In Queue", "created": "2026-11-28 16:32:57", "hotspots_seq": "A71,A80,A81,A83,A86,A88,A123,A125", "hotspots_pdb": "A85,A94,A95,A97,A100,A102,A137,A139"},
-    {"name": "gc-mosaic-epi2-n10", "type": "mosaic-hallucinate", "status": "In Queue", "created": "2026-11-28 16:32:59", "hotspots_seq": "A51,A53,A54,A55,A133,A134,A136,A138,A179,A180,A181", "hotspots_pdb": "A65,A67,A68,A69,A147,A148,A150,A152,A193,A194,A195"},
-    {"name": "gc-stratA-biophi-baseline", "type": "biophi", "status": "Complete", "created": "2026-11-28 15:58:10", "completed": "2026-11-28 16:00:48", "scoring_only": true,
-     "result": {"Heavy_OASIS_Identity": 0.933, "Heavy_OASIS_Percentile": 0.822, "Light_Oasis_Identity": 1.0, "Light_OASIS_Percentile": 1.0}}
-  ],
-  "superseded_not_submitted": ["gc-mosaic-epi1-len100 (100 designs)", "gc-mosaic-epi2-len100 (100 designs)"],
-  "superseded_reason": "estimated 30 h, over the 4 h free-tier limit (HTTP 400)"
+ "platform": "Tamarind Bio (mosaic-hallucinate, model Boltz-2)",
+ "note": "Tamarind identifies jobs by job name; no separate numeric ID is returned. Estimated runtime from estimateTime: 10800 s (3.0 h) per job (a constant per-design estimate of 18 min, not a measurement). Account tier reported: Free.",
+ "target": {
+  "source": "gc_project/target_457.fasta residues 15-311 (297 aa, includes loops unresolved in 5LJY)",
+  "hotspot_numbering": "1-indexed position on the 297 aa sequence = 5LJY PDB number - 14"
+ },
+ "settings_common": {
+  "binderLength": 100,
+  "numDesigns": 10,
+  "noCysteine": true,
+  "coldspots": "not supported by this tool, not passed",
+  "lossTerms": {
+   "Binder-target contact": 1.0,
+   "Within-binder contact": 1.0,
+   "Within-binder PAE": 0.4,
+   "pLDDT": 0.1,
+   "Target-to-binder PAE": 0.05,
+   "Binder-to-target PAE": 0.05,
+   "ipTM": 0.025,
+   "pTM energy": 0.025,
+   "ProteinMPNN recovery": 0.5
+  },
+  "assumption": "ProteinMPNN recovery weight 0.5 was specified by the user; no SolubleMPNN term exists in this tool"
+ },
+ "jobs": [
+  {
+   "name": "gc-mosaic-epi1-n10",
+   "type": "mosaic-hallucinate",
+   "status": "In Queue",
+   "created": "2026-11-28 16:32:57",
+   "hotspots_seq": "A71,A80,A81,A83,A86,A88,A123,A125",
+   "hotspots_pdb": "A85,A94,A95,A97,A100,A102,A137,A139"
+  },
+  {
+   "name": "gc-mosaic-epi2-n10",
+   "type": "mosaic-hallucinate",
+   "status": "In Queue",
+   "created": "2026-11-28 16:32:59",
+   "hotspots_seq": "A51,A53,A54,A55,A133,A134,A136,A138,A179,A180,A181",
+   "hotspots_pdb": "A65,A67,A68,A69,A147,A148,A150,A152,A193,A194,A195"
+  },
+  {
+   "name": "gc-stratA-biophi-baseline",
+   "type": "biophi",
+   "status": "Complete",
+   "created": "2026-11-28 15:58:10",
+   "completed": "2026-11-28 16:00:48",
+   "scoring_only": true,
+   "result": {
+    "Heavy_OASIS_Identity": 0.933,
+    "Heavy_OASIS_Percentile": 0.822,
+    "Light_Oasis_Identity": 1.0,
+    "Light_OASIS_Percentile": 1.0
+   }
+  },
+  {
+   "name": "gc-tamarind-boltzgen-epi1",
+   "type": "boltzgen",
+   "status": "In Queue",
+   "mode": "binderType=yaml, protocol=protein-anything, numDesigns=15, budget=15, omitAAs=C",
+   "hotspots_pdb": "95,97,100,102",
+   "not_binding": "19 glycan coldspots",
+   "files": [
+    "gc_tamarind_boltzgen_epi1.yaml",
+    "5LJY.cif"
+   ],
+   "estimated_runtime": "24 min (constant estimate)"
+  },
+  {
+   "name": "gc-tamarind-boltzgen-epi2",
+   "type": "boltzgen",
+   "status": "In Queue",
+   "mode": "binderType=yaml, protocol=protein-anything, numDesigns=15, budget=15, omitAAs=C",
+   "hotspots_pdb": "67,68,148,150,195",
+   "not_binding": "19 glycan coldspots",
+   "files": [
+    "gc_tamarind_boltzgen_epi2.yaml",
+    "5LJY.cif"
+   ],
+   "estimated_runtime": "24 min (constant estimate)"
+  }
+ ],
+ "superseded_not_submitted": [
+  "gc-mosaic-epi1-len100 (100 designs)",
+  "gc-mosaic-epi2-len100 (100 designs)"
+ ],
+ "superseded_reason": "estimated 30 h, over the 4 h free-tier limit (HTTP 400)"
 }
