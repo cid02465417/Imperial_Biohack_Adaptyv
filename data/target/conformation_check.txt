@@ -1,0 +1,29 @@
+5LJY.pdb chain A: 374 CA, residues 15-414
+5LJZ.pdb chain A: 410 CA, residues 6-415
+
+1. PAIRING: 374 residues common by number, 0 residue-identity mismatch(es)
+   Zero mismatches, so the correspondence is sound and the RMSDs below are real.
+
+2. GLOBAL CA RMSD over 374 residues: 24.80 A
+   per-residue deviation  min 5.1  median 17.2  max 70.7 A
+   A single rigid superposition does not fit, so the two structures are not
+   the same conformation.
+
+3. RIGID BODIES (fit each group on its own):
+   body     CA     RMSD   epitope residues contained
+   RB1     164    1.50 A   epitope 1: 23/24   epitope 2: 16/17
+   RB2      95    0.78 A   epitope 1: 0/24   epitope 2: 0/17
+   RB3      87    1.29 A   epitope 1: 0/24   epitope 2: 1/17
+   Each body superposes tightly on its own while the whole molecule does not,
+   so the motion is domains hinging, not the protein deforming.
+
+4. EPITOPE DEFORMATION under a fit to RB1 alone:
+   (does a binder designed against one structure still fit the other?)
+   epitope 1: 24/24 CA resolved in both, RMSD 1.89 A, max 3.7 A
+   epitope 2: 17/17 CA resolved in both, RMSD 1.55 A, max 3.3 A
+
+   Read against RB1's own internal RMSD above: similar values mean the epitope
+   deforms no more than the domain carrying it. At 3.0 A resolution a few tenths
+   of an Angstrom is coordinate noise. No absolute pass/fail threshold applies.
+
+   (PDB numbering throughout; UniProt = PDB + 648.)
