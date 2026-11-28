@@ -262,11 +262,12 @@ def main(
     new = not dest.exists()
     with dest.open("a", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["name", "sequence", "length", "source",
-                                           "chain", "site", "method"])
+                                           "chain", "site", "method", "n_cys"])
         if new:
             w.writeheader()
         for r in rows:
             r.setdefault("site", run_name)
             r.setdefault("method", "boltzgen")
+            r["n_cys"] = r["sequence"].count("C")  # downstream keeps n_cys == 0
             w.writerow(r)
     print(f"wrote {len(rows)} designs to {dest}")
