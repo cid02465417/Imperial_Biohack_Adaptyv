@@ -46,7 +46,16 @@ app = modal.App("gc-boltzgen", image=image)
 vol = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
 
 
-def spec_yaml(epitope: str, coldspots: str, length: str = "80..120") -> str:
+def tight_hotspots() -> dict:
+    """Tight sub-patches written by select_hotspots.py (max CA span <= 16 A); falls back to the full lists."""
+    p = HERE / "hotspots_tight.json"
+    if p.exists():
+        d = json.loads(p.read_text())
+        return {k: v["hotspots"] for k, v in d.items()}
+    return dict(HOTSPOTS)
+
+
+def spec_yaml(epitope: str, coldspots: str, hotspots: str, length: str = "80..120") -> str:
     return f"""entities:
   - protein:
       id: B
@@ -60,7 +69,7 @@ def spec_yaml(epitope: str, coldspots: str, length: str = "80..120") -> str:
       binding_types:
         - chain:
             id: A
-            binding: {HOTSPOTS[epitope]}
+            binding: {hotspots}
             not_binding: {coldspots}
 """
 
@@ -126,6 +135,10 @@ def boltzgen_worker(job: dict) -> dict:
         vol.commit()
     files = sorted(str(p.relative_to(outdir)) for p in Path(outdir).rglob("*") if p.is_file())
     metrics = Path(outdir, "final_ranked_designs", "all_designs_metrics.csv")
+    Path(outdir, "worker_summary.json").write_text(json.dumps({"name": job["name"], "epitope": job["epitope"], "returncode": rc, "gpu": gpu,
+                                                               "seconds": round(time.time() - t0, 1), "hotspots": job["hotspots"],
+                                                               "num_designs": job["num_designs"], "metrics_present": metrics.exists()}))
+    vol.commit()
     return {"name": job["name"], "epitope": job["epitope"], "returncode": rc, "gpu": gpu, "seconds": round(time.time() - t0, 1),
             "outdir": outdir, "n_files": len(files), "check_tail": check_tail,
             "metrics_head": metrics.read_text()[:1800] if metrics.exists() else None,
@@ -159,7 +172,7 @@ def merge_run(run_id: str) -> str:
 
 @app.local_entrypoint()
 def main(sanity: bool = False, full: bool = False, confirm: bool = False, download: bool = False, run_id: str = "",
-         designs_per_worker: int = 50, prune_epitope2_coldspots: bool = False):
+         designs_per_worker: int = 50, prune_epitope2_coldspots: bool = False, tight: bool = True):
     if sum([sanity, full, download]) != 1:
         raise SystemExit("choose exactly one of --sanity, --full (with --confirm), --download")
     if download:
@@ -170,9 +183,13 @@ def main(sanity: bool = False, full: bool = False, confirm: bool = False, downlo
     cif = find_cif()
     stamp = time.strftime("%y%m%d%H%M")
 
+    hs = dict(HOTSPOTS) if not tight else tight_hotspots()
+    print("hotspots used:", hs)
+
     def job(rid, name, epi, n):
         cold = COLDSPOTS_EPI2_PRUNED if (epi == "epitope2" and prune_epitope2_coldspots) else COLDSPOTS_19
-        return {"run_id": rid, "name": name, "epitope": epi, "num_designs": n, "yaml": spec_yaml(epi, cold), "cif": cif}
+        return {"run_id": rid, "name": name, "epitope": epi, "num_designs": n, "hotspots": hs[epi],
+                "yaml": spec_yaml(epi, cold, hs[epi]), "cif": cif}
 
     if sanity:
         rid = run_id or f"sanity_{stamp}"
@@ -184,6 +201,14 @@ def main(sanity: bool = False, full: bool = False, confirm: bool = False, downlo
         jobs = [job(rid, f"epitope1_w{i}", "epitope1", designs_per_worker) for i in range(1, 5)] + \
                [job(rid, f"epitope2_w{i}", "epitope2", designs_per_worker) for i in range(1, 5)]
     print(f"run_id={rid} gpus={GPUS} workers={len(jobs)} designs/worker={[j['num_designs'] for j in jobs]}")
+    if full:
+        # .spawn() submits every worker at once; with `modal run --detach` they keep running after this process ends.
+        calls = [(j["name"], boltzgen_worker.spawn(j)) for j in jobs]
+        manifest = {"run_id": rid, "gpus": GPUS, "hotspots": hs, "calls": {n: c.object_id for n, c in calls}}
+        (HERE / f"boltzgen_{rid}_calls.json").write_text(json.dumps(manifest, indent=1))
+        print(json.dumps(manifest, indent=1))
+        print(f"spawned {len(calls)} workers; results on volume {VOLUME_NAME}/{rid} (worker_summary.json per worker when done)")
+        return
     for r in boltzgen_worker.map(jobs, return_exceptions=True):
         if isinstance(r, Exception):
             print("WORKER FAILED:", repr(r))
