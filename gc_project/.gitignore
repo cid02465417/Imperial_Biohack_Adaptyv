@@ -1,0 +1,7 @@
+﻿data/
+*.pdb
+*.log
+bindcraft_raw.csv
+ca_displacement_*.csv
+__pycache__/
+
