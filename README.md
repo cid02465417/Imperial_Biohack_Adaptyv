@@ -8,6 +8,33 @@ Adaptyv's lab.
 residues 649–1105 (457 aa) · **Structures:** PDB 5LJY (Gc + scFv A5, 3.0 Å),
 5LJZ (Gc alone, 1.6 Å)
 
+---
+
+### 📋 Handover — read this before running or scoring anything
+
+**[HANDOVER.md](HANDOVER.md)** — the BoltzGen runs against both epitopes, the
+Boltz-2 / ipSAE scoring of *both* design sets, and the audit of our designs
+through the `gc-project-code` gates.
+
+Three things in it change how you should run this:
+
+1. **Score against the 15–311 crop, never the full 457-residue construct.** A
+   real crystallographic binder (scFv A5) scores i_pTM 0.13 / ipSAE 0.000
+   full-length, against 0.64 on the crop — the positive control fails on the
+   full construct.
+2. **`binding` and `not_binding` must not share one `binding_types` entry**, or
+   the epitope restraint is silently discarded while `boltzgen check` still
+   passes. Verify with `python3 -I scripts/verify_binding_site.py`.
+3. **ipSAE cannot tell you *where* a design binds.** 71% of our designs bound
+   neither epitope, and 48 of 87 binders landed on the site they were not aimed
+   at. Use the geometry / cross-epitope audit for that.
+
+Related: [PR #1](https://github.com/cid02465417/Imperial_Biohack_Adaptyv/pull/1) ·
+branch `boltzgen-pipeline` · design tables in [`designs/`](designs/) ·
+project notes and measured gotchas in [CLAUDE.md](CLAUDE.md)
+
+---
+
 ## Quick start
 
 ```bash
