@@ -25,6 +25,8 @@ venv/
 # Modal/BoltzGen run outputs pulled back locally
 designs/generated.csv
 designs/gen_*.csv
+designs/run_*.csv
+designs/filtered.csv
 designs/probe_all.csv
 designs/score_sample.csv
 designs/ranked_sample.csv

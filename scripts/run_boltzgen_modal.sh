@@ -56,6 +56,9 @@ run_designs () {
       --out-csv "designs/gen_${site}.csv")
     [ -n "$scaf" ] && args+=(--scaffold-dir "$scaf")
     [ -n "$avoid" ] && args+=(--inverse-fold-avoid "$avoid")
+    # Modal rate-limits app creation: launching all four at once returns
+    # RESOURCE_EXHAUSTED ("App create rate limit exceeded") and silently drops
+    # a run. If you parallelise these yourself, stagger the starts.
     "$MODAL" "${args[@]}"
   done
 }

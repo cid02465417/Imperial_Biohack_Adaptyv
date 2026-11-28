@@ -234,6 +234,11 @@ generating them does. Filter before scoring.
 - **`--write_full_pae` must be passed explicitly** despite help text claiming
   it defaults to True.
 - **Modal's default function timeout is 300 s.** All functions here set hours.
+- **Modal rate-limits app creation.** Launching four `modal run` invocations at
+  once returns `Status.RESOURCE_EXHAUSTED` / "App create rate limit exceeded"
+  and one of them dies immediately while the others proceed — so you get three
+  tracks instead of four and the CSV for the fourth never appears. Stagger
+  parallel launches, and always check that every expected output CSV exists.
 - **`msa: empty`** is the documented way to run a de novo binder without an MSA.
   The target MSA is computed once by `prepare_msa()` and reused — do not let
   every design re-query `api.colabfold.com`.
