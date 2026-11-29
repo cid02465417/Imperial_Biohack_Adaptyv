@@ -36,7 +36,9 @@ NEED = sorted(set(E1_RES) | set(E2_RES) | set(COLD))
 
 
 def touched(cif: Path) -> set:
-    s = MMCIFParser(QUIET=True).get_structure("m", str(cif))[0]
+    from Bio.PDB import PDBParser
+    parser = PDBParser(QUIET=True) if str(cif).endswith(".pdb") else MMCIFParser(QUIET=True)   # .pdb: ColabFold / AF2-multimer output
+    s = parser.get_structure("m", str(cif))[0]
     tgt, bnd = s["A"], s["B"]
     mp = {r.id[1] + OFFSET: r for r in tgt if r.id[0] == " "}
     ok = sum(n in mp and AA3.get(mp[n].get_resname(), "X") == TARGET[n - OFFSET - 1] for n in NEED)
