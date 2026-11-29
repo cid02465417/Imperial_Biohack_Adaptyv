@@ -40,3 +40,15 @@ Which exact ipSAE variant Adaptyv averages is not stated in their README; we rep
 ## Caveats
 * Nothing here is an experiment; Boltz-2 agreeing with BoltzGen (same family of model) is weaker evidence than an independent predictor.
 * 5LJY has been public since 2016 and may be in Boltz-2's training data, which makes the scFv control optimistic.
+
+## Validate any list in two steps (complex + monomer)
+
+```powershell
+modal run gc_project/ipsae_pipeline/run_boltz_ipsae_modal.py --designs list.csv --mode msa --no-controls --run-id myrun
+modal run gc_project/ipsae_pipeline/run_boltz_monomer_modal.py --designs list.csv --run-id myrun_mono
+modal volume get gc-boltz-ipsae myrun <dir1> ; modal volume get gc-boltz-ipsae-mono myrun_mono <dir2>
+python -I gc_project/ipsae_pipeline/validate_candidates.py --candidates list.csv --complex-dir <dir1>/myrun --mono-dir <dir2>/myrun_mono --out validated.csv
+```
+`validate_candidates.py` merges both tests (ipSAE mean/std/max, models on epitope, coldspots, monomer pLDDT, free-vs-bound RMSD) and flags `pass_all`
+(models_on_epitope >= 3, 0 coldspots in the best model, monomer pLDDT >= 0.80, RMSD < 4 A). The gates do not look at ipSAE: read both.
+Paths with `|` or `:` mangled by Git Bash were the cause of an earlier bug: pass paths as separate arguments.
