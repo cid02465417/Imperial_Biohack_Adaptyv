@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive demo of a BoltzGen-designed nanobody blocking Hantaan virus Gc at epitope 1: 3D structure and a simulated Adaptyv binding experiment.">
+<title>Hantaan Gc Binder Bench</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.5.5/3Dmol-min.js"></script>
+
+<style>
+[hidden]{display:none !important}
+/* Layout: an instrument console — a full-width structure stage above a deck of
+   measurement panels, every panel stacking to one column at phone width. */
+:root{
+  --bg:#F1F3F2; --surface:#FFFFFF; --surface-2:#E8ECEB; --sunk:#DCE2E1;
+  --fg:#101A19; --fg-2:#33403F; --muted:#5B6A69; --line:#D2D9D8; --line-2:#BFC9C8;
+  --target:#67798A;      /* Gc ectodomain */
+  --epitope:#BC5E17;     /* the A5 epitope patch */
+  --binder:#0D7A70;      /* binder chains */
+  --s1:#52B8AD; --s2:#2E9F94; --s3:#17847C; --s4:#0D6862; --s5:#074D49;
+  --good:#166534; --warn:#9A5B06; --bad:#9F1D1D;
+  --good-bg:#DCEFE2; --warn-bg:#F7EAD4; --bad-bg:#F6DFDF;
+  --on-binder:#FFFFFF;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0C1312; --surface:#141D1C; --surface-2:#1B2524; --sunk:#0A100F;
+  --fg:#E7EDEC; --fg-2:#C4D0CE; --muted:#8FA3A1; --line:#293534; --line-2:#394746;
+  --target:#93A6B4; --epitope:#EE9544; --binder:#2DD4C4;
+  --s1:#1C8E85; --s2:#2CA89D; --s3:#45C2B6; --s4:#6FD9CE; --s5:#A3ECE4;
+  --good:#5FD48B; --warn:#EBB04C; --bad:#F08A8A;
+  --good-bg:#132A1D; --warn-bg:#2E2412; --bad-bg:#2E1717;
+  --on-binder:#06201E;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0C1312; --surface:#141D1C; --surface-2:#1B2524; --sunk:#0A100F;
+  --fg:#E7EDEC; --fg-2:#C4D0CE; --muted:#8FA3A1; --line:#293534; --line-2:#394746;
+  --target:#93A6B4; --epitope:#EE9544; --binder:#2DD4C4;
+  --s1:#1C8E85; --s2:#2CA89D; --s3:#45C2B6; --s4:#6FD9CE; --s5:#A3ECE4;
+  --good:#5FD48B; --warn:#EBB04C; --bad:#F08A8A;
+  --good-bg:#132A1D; --warn-bg:#2E2412; --bad-bg:#2E1717;
+  --on-binder:#06201E;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.55;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1140px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));}
+h1,h2,h3{text-wrap:balance;margin:0;letter-spacing:-.018em;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);font-weight:500}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+a{color:var(--binder)}
+
+/* ---------- masthead ---------- */
+.mast{border-bottom:1px solid var(--line);background:var(--surface)}
+.mast .wrap{padding-block:22px 18px;display:flex;flex-wrap:wrap;gap:18px;
+  align-items:flex-end;justify-content:space-between}
+.mast h1{font-size:clamp(23px,4.4vw,32px);line-height:1.12}
+.mast .sub{color:var(--muted);font-size:14px;margin-top:6px;max-width:58ch}
+.pairing{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;
+  white-space:nowrap;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);
+  background:var(--surface-2);border-radius:999px;padding:5px 11px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+
+/* ---------- stage ---------- */
+.stage-sec .wrap{padding-block:20px}
+.stage{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.stage{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.panel-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel-bd{padding:14px}
+
+#stage3d{position:relative;height:clamp(340px,52vh,520px);border-radius:0 0 var(--r) var(--r);
+  overflow:hidden;background:var(--sunk)}
+#viewport{position:absolute;inset:0}
+#viewport canvas{display:block}
+.vstate{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;
+  font-family:var(--mono);font-size:12px;color:var(--muted);padding:20px;background:var(--sunk)}
+.spin{width:22px;height:22px;border:2px solid var(--line-2);border-top-color:var(--binder);
+  border-radius:50%;margin:0 auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.vlegend{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:5px;
+  font-family:var(--mono);font-size:11px;background:color-mix(in srgb,var(--surface) 88%,transparent);
+  border:1px solid var(--line);border-radius:8px;padding:8px 10px;backdrop-filter:blur(6px);
+  pointer-events:none;max-width:min(62%,250px)}
+.vlegend span{display:flex;align-items:center;gap:7px;color:var(--fg-2)}
+.vscale{position:absolute;right:12px;bottom:12px;font-family:var(--mono);font-size:11px;
+  color:var(--muted);background:color-mix(in srgb,var(--surface) 88%,transparent);
+  border:1px solid var(--line);border-radius:8px;padding:5px 9px;pointer-events:none}
+
+/* ---------- controls ---------- */
+.btn{font:500 12px/1 var(--mono);letter-spacing:.02em;color:var(--fg);background:var(--surface-2);
+  border:1px solid var(--line-2);border-radius:7px;padding:8px 12px;cursor:pointer;
+  transition:background .14s,border-color .14s}
+.btn:hover{background:var(--sunk);border-color:var(--muted)}
+.btn[aria-pressed="true"]{background:var(--binder);border-color:var(--binder);color:var(--on-binder)}
+.btn-primary{background:var(--binder);border-color:var(--binder);color:var(--on-binder)}
+.btn-primary:hover{background:var(--binder);filter:brightness(1.08)}
+.btnrow{display:flex;gap:7px;flex-wrap:wrap}
+:focus-visible{outline:2px solid var(--binder);outline-offset:2px;border-radius:4px}
+
+/* ---------- binder dossier ---------- */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13px;align-items:baseline}
+.kv dt{color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;white-space:nowrap}
+.kv dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--fg)}
+.seqbox{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.seq{font-family:var(--mono);font-size:11.5px;line-height:1.75;word-break:break-all;
+  letter-spacing:.02em;margin-top:8px}
+.seq i{font-style:normal;border-radius:3px;padding:1px 0}
+.seq .cdr{background:color-mix(in srgb,var(--epitope) 20%,transparent);
+  box-shadow:0 1px 0 var(--epitope);color:var(--fg)}
+.seq .cys{background:color-mix(in srgb,var(--binder) 26%,transparent);font-weight:600}
+.seqkey{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;
+  color:var(--muted);margin-top:10px}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;
+  vertical-align:-1px}
+
+/* ---------- generic sections ---------- */
+section .wrap{padding-block:22px}
+.sec-hd{margin-bottom:14px}
+.sec-hd h2{font-size:clamp(17px,2.6vw,21px)}
+.sec-hd p{color:var(--muted);font-size:13.5px;margin-top:5px;max-width:72ch}
+
+/* ---------- simulator ---------- */
+.sim{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px}
+@media(max-width:860px){.sim{grid-template-columns:1fr}}
+.ctrl{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ctrl label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted)}
+.ctrl output{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--fg)}
+input[type=range]{width:100%;accent-color:var(--binder);margin:0}
+.eqn{font-family:var(--mono);font-size:11.5px;color:var(--fg-2);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:8px;padding:10px 12px;line-height:1.7;
+  overflow-x:auto;white-space:nowrap}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;
+  margin-bottom:14px}
+.ro{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.ro .lab{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted)}
+.ro .val{font-family:var(--mono);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;
+  margin-top:3px;letter-spacing:-.02em}
+.charts{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.charts{grid-template-columns:1fr}}
+.chartbox{position:relative;min-width:0}
+.chart-t{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:7px}
+canvas.plot{width:100%;display:block;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface)}
+#tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .1s;z-index:5;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:7px;padding:8px 10px;
+  font-family:var(--mono);font-size:11px;box-shadow:0 6px 18px rgba(0,0,0,.14);min-width:132px}
+#tip b{display:block;font-weight:600;margin-bottom:5px;color:var(--fg)}
+#tip .r{display:flex;justify-content:space-between;gap:12px;color:var(--fg-2)}
+
+/* ---------- tables ---------- */
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12px;
+  font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  font-weight:500;background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:0}
+.bar{display:inline-block;height:7px;border-radius:2px;background:var(--epitope);
+  vertical-align:middle;margin-right:7px}
+
+/* ---------- two-up ---------- */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.note{font-size:13px;color:var(--fg-2);line-height:1.65}
+.note+.note{margin-top:10px}
+.flag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:3px 8px}
+.flag.ok{background:var(--good-bg);color:var(--good)}
+.flag.warn{background:var(--warn-bg);color:var(--warn)}
+.caveats li{margin-bottom:9px;font-size:13.5px;color:var(--fg-2);line-height:1.6}
+.caveats li::marker{color:var(--epitope)}
+.caveats strong{color:var(--fg);font-weight:600}
+footer{border-top:1px solid var(--line);margin-top:8px}
+footer .wrap{padding-block:18px 26px;color:var(--muted);font-size:12px;font-family:var(--mono);
+  display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<header class="mast"><div class="wrap">
+  <div>
+    <div class="eyebrow">Adaptyv × Imperial Biohack · biosecurity track</div>
+    <h1>Blocking Hantaan Gc with a designed nanobody</h1>
+    <p class="sub">The measured epitope in 3D, the top-ranked design that targets it, and a
+      simulation of the binding experiment Adaptyv would run.</p>
+  </div>
+  <div class="pairing">
+    <span class="chip"><span class="dot" style="background:var(--target)"></span>Hantaan Gc · P08668</span>
+    <span class="chip"><span class="dot" style="background:var(--binder)"></span>ep1_nb_run_0075 · 130 aa</span>
+  </div>
+</div></header>
+
+<section class="stage-sec"><div class="wrap"><div class="stage">
+
+  <div class="panel">
+    <div class="panel-hd">
+      <div>
+        <div class="eyebrow">Structure stage</div>
+        <div style="font-size:13.5px;font-weight:600;margin-top:2px">Gc ectodomain with a binder docked at epitope 1</div>
+      </div>
+      <div class="btnrow">
+        <button class="btn btn-primary" id="dock">Undock</button>
+        <button class="btn" id="tEpi" aria-pressed="true">Epitope</button>
+        <button class="btn" id="tSurf" aria-pressed="false">Surface</button>
+        <button class="btn" id="tSpin" aria-pressed="false">Spin</button>
+      </div>
+    </div>
+    <div id="stage3d">
+      <div id="viewport"></div>
+      <div class="vstate" id="vstate"><div class="spin"></div><div>Loading 5LJY coordinates…</div></div>
+      <div class="vlegend" id="vlegend" hidden>
+        <span><span class="dot" style="background:var(--target)"></span>Gc ectodomain (chain A)</span>
+        <span><span class="dot" style="background:var(--epitope)"></span>Epitope 1 · 24 residues</span>
+        <span><span class="dot" style="background:var(--binder)"></span>scFv A5 · crystallographic binder</span>
+      </div>
+      <div class="vscale" id="vscale" hidden>drag to rotate · scroll to zoom</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hd">
+      <div>
+        <div class="eyebrow">Rank 1 of 82 candidates</div>
+        <div style="font-size:13.5px;font-weight:600;margin-top:2px">ep1_nb_run_0075</div>
+      </div>
+      <span class="flag ok">Tier 1</span>
+    </div>
+    <div class="panel-bd">
+      <dl class="kv">
+        <dt>Format</dt><dd>VHH nanobody, single chain</dd>
+        <dt>Length</dt><dd>130 aa</dd>
+        <dt>Generator</dt><dd>BoltzGen 0.3.2</dd>
+        <dt>Target site</dt><dd>Epitope 1 — as aimed</dd>
+        <dt>ipSAE</dt><dd>0.564 <span style="color:var(--muted)">(15–311 crop)</span></dd>
+        <dt>i-pTM</dt><dd>0.851</dd>
+        <dt>Geometry</dt><dd>0.847</dd>
+        <dt>Hotspots</dt><dd>4 tight · 7 total</dd>
+        <dt>Coldspots</dt><dd>0</dd>
+        <dt>Net charge</dt><dd>−2 <span style="color:var(--muted)">vs epitope +3</span></dd>
+        <dt>Cysteines</dt><dd>2 — C22/C98 framework pair</dd>
+      </dl>
+      <div class="seqbox">
+        <div class="eyebrow">Sequence</div>
+        <div class="seq" id="seq"></div>
+        <div class="seqkey">
+          <span><span class="swatch" style="background:color-mix(in srgb,var(--epitope) 55%,transparent)"></span>CDR1 26–36 · CDR2 51–60 · CDR3 99–119</span>
+          <span><span class="swatch" style="background:color-mix(in srgb,var(--binder) 55%,transparent)"></span>disulfide cysteines</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div></section>
+
+<section><div class="wrap">
+  <div class="sec-hd">
+    <div class="eyebrow">What the 3D stage shows, and what it does not</div>
+    <h2>The pose is measured; the design is not in it</h2>
+    <p>The docked chains are scFv A5 from PDB 5LJY, the antibody fragment that was crystallised on
+      Hantaan Gc and that defines epitope 1. It is the ground truth for what binding at this patch
+      looks like, and it is the positive control the whole pipeline was calibrated against.
+      No predicted complex for ep1_nb_run_0075 is stored in this repo, so the design appears here as
+      sequence and scores, aimed at the same 24 residues the antibody covers.</p>
+  </div>
+  <div class="two">
+    <div class="panel"><div class="panel-bd">
+      <div class="eyebrow" style="margin-bottom:10px">Epitope 1 · buried surface area per residue</div>
+      <div class="tscroll"><table>
+        <thead><tr><th>Residue</th><th>UniProt</th><th>Buried Å²</th></tr></thead>
+        <tbody id="epitab"></tbody>
+      </table></div>
+      <p class="note" style="margin-top:12px">1080 Å² buried in total on the Gc side. Working de novo
+        binders bury 700–1000 Å², so this site is large enough to be genuinely bindable — that is the
+        reason to choose it, rather than the fact that an antibody was once seen here.</p>
+    </div></div>
+    <div class="panel"><div class="panel-bd">
+      <div class="eyebrow" style="margin-bottom:10px">Why this site, in numbers</div>
+      <dl class="kv">
+        <dt>Span</dt><dd>43 Å across</dd>
+        <dt>Mini face 22 Å</dt><dd>651 Å² · 60% · centred Y744</dd>
+        <dt>VHH face 28 Å</dt><dd>886 Å² · 82% · centred W746</dd>
+        <dt>Hydrophobic</dt><dd>0.36 of residues</dd>
+        <dt>Net charge</dt><dd>+3 · 6 basic / 3 acidic</dd>
+        <dt>Glycan sequons</dt><dd>1 in 457 aa — N928</dd>
+        <dt>Nearest glycan</dt><dd>37 Å from the epitope centre</dd>
+      </dl>
+      <p class="note" style="margin-top:12px">The site is wider than one miniprotein face, which is why
+        the nanobody format was chosen for it: a 28 Å paratope reaches 82% of the buried area where a
+        22 Å one reaches 60%. Format was a measurement here, not a preference.</p>
+      <p class="note">Exactly one N-linked sequon exists in the whole ectodomain, and it sits 37 Å away.
+        Glycan occlusion, usually the first objection to a viral glycoprotein target, is a minor risk here.</p>
+    </div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-hd">
+    <div class="eyebrow">Simulation · the assay Adaptyv runs</div>
+    <h2>What binding would look like on the instrument</h2>
+    <p>Adaptyv reports an affinity from a titration: the binder flows over immobilised Gc, associates,
+      then buffer washes and it falls off. Two rate constants set everything you see. No affinity has
+      been measured for this design — choose a regime below and the curves follow from the kinetics.</p>
+  </div>
+
+  <div class="panel"><div class="panel-bd"><div class="sim">
+    <div>
+      <div class="eqn">
+        d[BG]/dt = k<sub>on</sub>·[B]·[G] − k<sub>off</sub>·[BG]<br>
+        R(t) = R<sub>eq</sub>·(1 − e<sup>−k<sub>obs</sub>t</sup>),&nbsp; k<sub>obs</sub> = k<sub>on</sub>C + k<sub>off</sub><br>
+        R<sub>eq</sub>/R<sub>max</sub> = C/(C + K<sub>D</sub>),&nbsp; K<sub>D</sub> = k<sub>off</sub>/k<sub>on</sub>
+      </div>
+
+      <div class="eyebrow" style="margin:16px 0 8px">Kinetic regime</div>
+      <div class="btnrow" style="margin-bottom:18px">
+        <button class="btn" data-preset="weak">De novo first round</button>
+        <button class="btn" data-preset="good">Good nanobody</button>
+        <button class="btn" data-preset="a5">A5 class</button>
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="kon">k<sub>on</sub></label><output id="konOut"></output></div>
+        <input type="range" id="kon" min="3" max="7" step="0.05" value="5">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="koff">k<sub>off</sub></label><output id="koffOut"></output></div>
+        <input type="range" id="koff" min="-5" max="-1" step="0.05" value="-4">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="cmax">Top conc.</label><output id="cmaxOut"></output></div>
+        <input type="range" id="cmax" min="-1" max="4" step="0.05" value="1.6">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="tassoc">Association</label><output id="tassocOut"></output></div>
+        <input type="range" id="tassoc" min="60" max="600" step="10" value="300">
+      </div>
+    </div>
+
+    <div>
+      <div class="readouts">
+        <div class="ro"><div class="lab">K<sub>D</sub></div><div class="val" id="roKd">—</div></div>
+        <div class="ro"><div class="lab">Complex half-life</div><div class="val" id="roHalf">—</div></div>
+        <div class="ro"><div class="lab">Occupancy at top</div><div class="val" id="roOcc">—</div></div>
+        <div class="ro"><div class="lab">Verdict</div><div class="val" id="roCall" style="font-size:14px">—</div></div>
+      </div>
+      <div class="charts">
+        <div class="chartbox">
+          <div class="chart-t">Sensorgram · response vs time</div>
+          <canvas class="plot" id="sensor" height="300"></canvas>
+          <div id="tip"></div>
+        </div>
+        <div class="chartbox">
+          <div class="chart-t">Equilibrium isotherm</div>
+          <canvas class="plot" id="iso" height="300"></canvas>
+        </div>
+      </div>
+      <div class="tscroll" style="margin-top:14px"><table>
+        <thead><tr><th>Concentration</th><th>C/K<sub>D</sub></th><th>k<sub>obs</sub> (s⁻¹)</th><th>R<sub>eq</sub>/R<sub>max</sub></th></tr></thead>
+        <tbody id="simtab"></tbody>
+      </table></div>
+    </div>
+  </div></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-hd">
+    <div class="eyebrow">Calibration</div>
+    <h2>How much of this to believe</h2>
+  </div>
+  <div class="two">
+    <div class="panel"><div class="panel-bd">
+      <div class="eyebrow" style="margin-bottom:10px">Where the 82 candidates came from</div>
+      <div class="tscroll"><table>
+        <thead><tr><th>Stage</th><th>Designs</th></tr></thead>
+        <tbody>
+          <tr><td>Generated and scored</td><td>302</td></tr>
+          <tr><td>Passed developability</td><td>119</td></tr>
+          <tr><td>Bound either epitope</td><td>87</td></tr>
+          <tr><td>Clean of glycan coldspots</td><td>82</td></tr>
+          <tr><td>Crop-validated interface</td><td>17</td></tr>
+          <tr><td>ipSAE above 0.3</td><td>7</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note" style="margin-top:12px">71% of designs bound neither epitope despite the restraint,
+        and 48 of the 87 that did bind landed on the site they were not aimed at. The restraint biases
+        generation; it does not pin the site. ipSAE cannot see this, because it scores interface
+        confidence and not location — which is why every candidate was checked geometrically as well.</p>
+    </div></div>
+    <div class="panel"><div class="panel-bd">
+      <div class="eyebrow" style="margin-bottom:10px">Limits worth stating before anyone asks</div>
+      <ul class="caveats" style="padding-left:18px;margin:0">
+        <li><strong>ipSAE has no published binding threshold.</strong> It ranks designs against each
+          other. It does not predict that any of them bind.</li>
+        <li><strong>The positive control scores badly.</strong> scFv A5, a real crystallographic binder,
+          returns ipSAE 0.098 on the same crop — below several designs ranked above it. The metric
+          appears to reward idealised interfaces more than true ones, which argues for weighting
+          geometry over ipSAE.</li>
+        <li><strong>Nothing here is independent validation.</strong> BoltzGen ships a Boltz-2 confidence
+          model, so scoring its output with Boltz-2 is a second opinion from a relative. A genuinely
+          separate predictor is still missing.</li>
+        <li><strong>Every score is a single diffusion sample.</strong> The same sequence has spanned
+          i-pTM 0.15–0.66 across five samples, so fine ordering inside the top group is noise.</li>
+        <li><strong>Charge complementarity is not evidence.</strong> The design runs net −2 against a +3
+          epitope, but de novo designs skew acidic everywhere, including at a site where that is the
+          wrong sign. It is a property of the generator.</li>
+      </ul>
+    </div></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Structure: PDB 5LJY · Hantaan virus Gc with scFv A5</span>
+  <span>Numbering: UniProt P08668 = PDB + 648</span>
+  <span>Designs: BoltzGen 0.3.2 → Boltz-2 → ipSAE</span>
+</div></footer>
+
+<script>
+"use strict";
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ============================ binder sequence ============================ */
+const SEQ = "EVQLVESGGGLVQPGGSLRLSCAASGVSDFSNVGMGWFRQAPGKGRELVAAISGSSSGGTYYPDSVEGRFTISRDNAKRMVYLQMNSLRAEDTAVYYCAAGVDGSGSGGGGYGEDGAKYWGQGTQVTVSS";
+const CDRS = [[26,36],[51,60],[99,119]];                 // 1-based, inclusive
+(function renderSeq(){
+  const inC = i => CDRS.some(([a,b]) => i>=a && i<=b);
+  let html = "";
+  for (let i=1;i<=SEQ.length;i++){
+    const ch = SEQ[i-1];
+    if (ch === "C") html += `<i class="cys" title="Cys${i}">C</i>`;
+    else if (inC(i)) html += `<i class="cdr">${ch}</i>`;
+    else html += ch;
+  }
+  document.getElementById("seq").innerHTML = html;
+})();
+
+/* ============================ epitope table ============================ */
+const EPI = [ // residue, UniProt, buried Å² — measured from 5LJY at 4.5 Å
+  ["E95",743,130],["K102",750,124],["P97",745,107],["T100",748,99],["D137",785,62],
+  ["F85",733,59],["Y94",742,56],["K82",730,54],["L139",787,54],["D232",880,40],
+  ["H86",734,39],["F235",883,27],["Y135",783,24],["T83",731,22]
+];
+document.getElementById("epitab").innerHTML = EPI.map(([r,u,a]) =>
+  `<tr><td><span class="bar" style="width:${Math.round(a/130*54)}px"></span>${r}</td>
+       <td>${u}</td><td>${a}</td></tr>`).join("");
+
+/* ============================ 3D stage ============================ */
+const EPI_RESI = [78,82,83,84,85,86,93,94,95,96,97,98,100,101,102,135,136,137,138,139,141,232,234,235];
+const APPROACH = [-0.4605, 0.7927, 0.3996];   // epitope centroid → binder centroid, unit
+const MAX_SEP = 58;                           // Å pulled back when undocked
+const NFRAMES = 24;
+
+const st = { viewer:null, gc:null, binder:null, frames:0, docked:true, epi:true,
+             surf:false, spin:false, busy:false };
+
+function style(){
+  if (!st.viewer) return;
+  const T = css("--target"), E = css("--epitope"), B = css("--binder");
+  st.gc.setStyle({}, {cartoon:{color:T, thickness:.32, arrows:true}});
+  st.gc.setStyle({hetflag:true}, {stick:{radius:.13, color:css("--muted")}});
+  if (st.epi){
+    st.gc.setStyle({chain:"A", resi:EPI_RESI},
+      {cartoon:{color:E, thickness:.5}, stick:{radius:.14, color:E}});
+  }
+  st.binder.setStyle({}, {cartoon:{color:B, thickness:.28, opacity:.95}});
+  st.viewer.removeAllSurfaces();
+  if (st.surf){
+    st.viewer.addSurface($3Dmol.SurfaceType.VDW,
+      {opacity:.62, color:T}, {model:st.gc, chain:"A"});
+    if (st.epi) st.viewer.addSurface($3Dmol.SurfaceType.VDW,
+      {opacity:.88, color:E}, {model:st.gc, chain:"A", resi:EPI_RESI});
+  }
+  st.viewer.render();
+}
+
+function shift(lines, d){
+  const [ux,uy,uz] = APPROACH, f = v => v.toFixed(3).padStart(8);
+  let out = "";
+  for (const L of lines){
+    out += "\n" + L.slice(0,30)
+      + f(parseFloat(L.slice(30,38)) + ux*d)
+      + f(parseFloat(L.slice(38,46)) + uy*d)
+      + f(parseFloat(L.slice(46,54)) + uz*d)
+      + L.slice(54);
+  }
+  return out;
+}
+const ease = t => t<.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+
+function setFrame(i){
+  if (!st.frames) return Promise.resolve();
+  return Promise.resolve(st.viewer.setFrame(i)).then(() => { style(); });
+}
+
+function animateTo(toDocked){
+  if (st.busy) return;
+  st.docked = toDocked;
+  document.getElementById("dock").textContent = toDocked ? "Undock" : "Dock";
+  if (!st.frames){                                   // fallback: just toggle visibility
+    st.binder.setStyle({}, toDocked ? {cartoon:{color:css("--binder"), thickness:.28}} : {});
+    st.viewer.render();
+    return;
+  }
+  const from = toDocked ? NFRAMES-1 : 0, to = toDocked ? 0 : NFRAMES-1;
+  if (reduceMotion) { setFrame(to); return; }
+  st.busy = true;
+  const T0 = performance.now(), DUR = 1500;
+  (function step(now){
+    const p = Math.min(1, (now - T0)/DUR);
+    const idx = Math.round(from + (to - from)*ease(p));
+    setFrame(idx);
+    if (p < 1) requestAnimationFrame(step); else st.busy = false;
+  })(T0);
+}
+
+function initViewer(text){
+  const gcLines = [], bLines = [];
+  for (const L of text.split("\n")){
+    if (L.startsWith("ATOM")){ (L[21] === "A" ? gcLines : bLines).push(L); }
+    else if (L.startsWith("HETATM")) gcLines.push(L);
+  }
+  st.viewer = $3Dmol.createViewer(document.getElementById("viewport"),
+    {backgroundAlpha:0, antialias:true});
+  st.gc     = st.viewer.addModel(gcLines.join("\n"), "pdb");
+  st.binder = st.viewer.addModel(bLines.join("\n"),  "pdb");
+
+  try {                                              // trajectory: docked → pulled back
+    let traj = "";
+    for (let f=0; f<NFRAMES; f++) traj += shift(bLines, MAX_SEP * (f/(NFRAMES-1)));
+    const fr = st.binder.setCoordinates(traj + "\n", "pdb");
+    st.frames = (fr && fr.length === NFRAMES) ? NFRAMES : 0;
+  } catch(e){ st.frames = 0; }
+
+  style();
+  st.viewer.zoomTo({model: st.gc});
+  st.viewer.zoom(1.15);
+  if (st.frames) setFrame(0);
+  st.viewer.render();
+
+  document.getElementById("vstate").hidden = true;
+  document.getElementById("vlegend").hidden = false;
+  document.getElementById("vscale").hidden = false;
+}
+
+fetch("5ljy_complex.txt")
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(initViewer)
+  .catch(() => {
+    document.getElementById("vstate").innerHTML =
+      "<div>Coordinates could not be loaded.<br><br>" +
+      "Opened from disk? Browsers block fetch over file://.<br>" +
+      "Serve the folder instead: <b>python3 -m http.server</b><br><br>" +
+      "The kinetics simulation below runs either way.</div>";
+  });
+
+document.getElementById("dock").onclick  = () => animateTo(!st.docked);
+const toggle = (id, key, after) => {
+  const b = document.getElementById(id);
+  b.onclick = () => { st[key] = !st[key]; b.setAttribute("aria-pressed", String(st[key])); after(); };
+};
+toggle("tEpi","epi", style);
+toggle("tSurf","surf", style);
+toggle("tSpin","spin", () => st.viewer && st.viewer.spin(st.spin ? "y" : false));
+
+/* ============================ kinetics simulation ============================ */
+const el = id => document.getElementById(id);
+const SIM = { kon:el("kon"), koff:el("koff"), cmax:el("cmax"), tassoc:el("tassoc") };
+const PRESETS = { weak:{kon:4, koff:-2, cmax:3}, good:{kon:5, koff:-4, cmax:1.6}, a5:{kon:6, koff:-5, cmax:.5} };
+
+const fmtM = M => {                                  // molar → readable
+  if (M >= 1e-3) return (M*1e3).toPrecision(3) + " mM";
+  if (M >= 1e-6) return (M*1e6).toPrecision(3) + " µM";
+  if (M >= 1e-9) return (M*1e9).toPrecision(3) + " nM";
+  return (M*1e12).toPrecision(3) + " pM";
+};
+const fmtT = s => {
+  if (s < 90) return s.toPrecision(3) + " s";
+  if (s < 5400) return (s/60).toPrecision(3) + " min";
+  if (s < 172800) return (s/3600).toPrecision(3) + " h";
+  return (s/86400).toPrecision(3) + " d";
+};
+const sci = x => {
+  const e = Math.floor(Math.log10(x)), m = x/Math.pow(10,e);
+  return `${m.toFixed(1)}×10${String(e).replace(/-/g,"⁻").replace(/[0-9]/g, d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d])}`;
+};
+
+function params(){
+  const kon = Math.pow(10, +SIM.kon.value);
+  const koff = Math.pow(10, +SIM.koff.value);
+  const cTop = Math.pow(10, +SIM.cmax.value) * 1e-9;   // slider is log10(nM)
+  const tA = +SIM.tassoc.value, tD = 600;
+  const conc = [0,1,2,3,4].map(i => cTop / Math.pow(2, 4-i));  // low → high
+  return {kon, koff, Kd: koff/kon, cTop, tA, tD, conc};
+}
+
+/* ---- canvas helpers ---- */
+function surface(cv){
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  const w = cv.clientWidth, h = +cv.getAttribute("height");
+  cv.width = w*dpr; cv.height = h*dpr;
+  cv.style.height = h + "px";
+  const c = cv.getContext("2d");
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,w,h);
+  return {c, w, h};
+}
+function axes(c, p, w, h, xs, ys, xlab, ylab){
+  const line = css("--line"), muted = css("--muted");
+  c.font = `10px ${css("--mono") || "monospace"}`;
+  c.strokeStyle = line; c.lineWidth = 1;
+  ys.forEach(({v,y,t}) => {
+    c.globalAlpha = v === 0 ? 1 : .55;
+    c.beginPath(); c.moveTo(p.l, y+.5); c.lineTo(w-p.r, y+.5); c.stroke();
+    c.globalAlpha = 1;
+    c.fillStyle = muted; c.textAlign = "right"; c.textBaseline = "middle";
+    c.fillText(t, p.l-7, y);
+  });
+  xs.forEach(({x,t}) => {
+    c.fillStyle = muted; c.textAlign = "center"; c.textBaseline = "top";
+    c.fillText(t, x, h-p.b+7);
+  });
+  c.fillStyle = muted; c.textAlign = "center"; c.textBaseline = "bottom";
+  c.fillText(xlab, p.l + (w-p.l-p.r)/2, h-1);
+  c.save(); c.translate(9, p.t + (h-p.t-p.b)/2); c.rotate(-Math.PI/2);
+  c.textAlign = "center"; c.textBaseline = "top"; c.fillText(ylab, 0, 0); c.restore();
+}
+
+const RAMP = () => ["--s1","--s2","--s3","--s4","--s5"].map(css);
+
+function respAt(t, C, P){
+  const kobs = P.kon*C + P.koff, Req = C/(C + P.Kd);
+  if (t <= P.tA) return Req * (1 - Math.exp(-kobs*t));
+  const R0 = Req * (1 - Math.exp(-kobs*P.tA));
+  return R0 * Math.exp(-P.koff*(t - P.tA));
+}
+
+let sensorGeom = null;
+function drawSensor(P){
+  const cv = el("sensor"), {c,w,h} = surface(cv);
+  const p = {l:42, r:52, t:12, b:30};
+  const tMax = P.tA + P.tD;
+  const X = t => p.l + (t/tMax)*(w-p.l-p.r);
+  const Y = r => h-p.b - r*(h-p.t-p.b);
+  sensorGeom = {X, Y, p, w, h, tMax, P};
+
+  const ys = [0,.25,.5,.75,1].map(v => ({v, y:Y(v), t:v.toFixed(2)}));
+  const xstep = tMax > 700 ? 300 : 150;
+  const xs = []; for (let t=0; t<=tMax; t+=xstep) xs.push({x:X(t), t:String(t)});
+  axes(c, p, w, h, xs, ys, "time (s)", "response");
+
+  // phase divider
+  c.setLineDash([3,3]); c.strokeStyle = css("--line-2");
+  c.beginPath(); c.moveTo(X(P.tA)+.5, p.t); c.lineTo(X(P.tA)+.5, h-p.b); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = css("--muted"); c.font = `10px ${css("--mono")||"monospace"}`;
+  c.textAlign = "right"; c.textBaseline = "top"; c.fillText("association", X(P.tA)-5, p.t+1);
+  c.textAlign = "left";  c.fillText("dissociation", X(P.tA)+5, p.t+1);
+
+  const ramp = RAMP();
+  c.lineWidth = 2; c.lineJoin = "round";
+  P.conc.forEach((C,i) => {
+    c.strokeStyle = ramp[i];
+    c.beginPath();
+    for (let px=0; px<=w-p.l-p.r; px++){
+      const t = (px/(w-p.l-p.r))*tMax, y = Y(respAt(t, C, P));
+      px ? c.lineTo(p.l+px, y) : c.moveTo(p.l+px, y);
+    }
+    c.stroke();
+    // direct label at the end of the association phase
+    const ry = Y(respAt(P.tA, C, P));
+    c.fillStyle = ramp[i]; c.textAlign = "left"; c.textBaseline = "middle";
+    c.font = `500 10px ${css("--mono")||"monospace"}`;
+    c.fillText(fmtM(C).replace(" ",""), w-p.r+4, Math.max(p.t+5, Math.min(h-p.b-4, ry)));
+  });
+}
+
+function drawIso(P){
+  const cv = el("iso"), {c,w,h} = surface(cv);
+  const p = {l:42, r:14, t:12, b:30};
+  const lo = Math.log10(P.Kd) - 2.5, hi = Math.log10(P.Kd) + 2.5;
+  const X = lc => p.l + ((lc-lo)/(hi-lo))*(w-p.l-p.r);
+  const Y = r  => h-p.b - r*(h-p.t-p.b);
+
+  const ys = [0,.25,.5,.75,1].map(v => ({v, y:Y(v), t:v.toFixed(2)}));
+  const xs = [];
+  for (let e=Math.ceil(lo); e<=Math.floor(hi); e++){
+    if (xs.length < 6) xs.push({x:X(e), t:fmtM(Math.pow(10,e)).replace(" ","")});
+  }
+  axes(c, p, w, h, xs, ys, "concentration (log)", "occupancy");
+
+  // Kd crosshair at half occupancy
+  c.setLineDash([3,3]); c.strokeStyle = css("--epitope"); c.lineWidth = 1;
+  c.beginPath(); c.moveTo(X(Math.log10(P.Kd))+.5, Y(.5)); c.lineTo(X(Math.log10(P.Kd))+.5, h-p.b); c.stroke();
+  c.beginPath(); c.moveTo(p.l, Y(.5)+.5); c.lineTo(X(Math.log10(P.Kd)), Y(.5)+.5); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = css("--epitope"); c.font = `500 10px ${css("--mono")||"monospace"}`;
+  c.textAlign = "center"; c.textBaseline = "bottom";
+  c.fillText("K" + "ᴅ", X(Math.log10(P.Kd)), Y(.5)-4);
+
+  c.strokeStyle = css("--s3"); c.lineWidth = 2;
+  c.beginPath();
+  for (let px=0; px<=w-p.l-p.r; px++){
+    const C = Math.pow(10, lo + (px/(w-p.l-p.r))*(hi-lo));
+    const y = Y(C/(C+P.Kd));
+    px ? c.lineTo(p.l+px, y) : c.moveTo(p.l+px, y);
+  }
+  c.stroke();
+
+  const ramp = RAMP(), bg = css("--surface");
+  P.conc.forEach((C,i) => {
+    const lc = Math.log10(C);
+    if (lc < lo || lc > hi) return;
+    c.beginPath(); c.arc(X(lc), Y(C/(C+P.Kd)), 4.5, 0, 2*Math.PI);
+    c.fillStyle = ramp[i]; c.fill();
+    c.strokeStyle = bg; c.lineWidth = 2; c.stroke();
+  });
+}
+
+function verdict(Kd){
+  if (Kd <= 1e-9)  return ["Strong", "var(--good)"];
+  if (Kd <= 1e-7)  return ["Usable", "var(--good)"];
+  if (Kd <= 1e-5)  return ["Weak hit", "var(--warn)"];
+  return ["No binding", "var(--bad)"];
+}
+
+function update(){
+  const P = params();
+  el("konOut").textContent  = sci(P.kon) + " M⁻¹s⁻¹";
+  el("koffOut").textContent = sci(P.koff) + " s⁻¹";
+  el("cmaxOut").textContent = fmtM(P.cTop);
+  el("tassocOut").textContent = P.tA + " s";
+
+  el("roKd").textContent = fmtM(P.Kd);
+  el("roHalf").textContent = fmtT(Math.LN2/P.koff);
+  el("roOcc").textContent = (100*P.cTop/(P.cTop+P.Kd)).toFixed(1) + "%";
+  const [v,col] = verdict(P.Kd);
+  el("roCall").textContent = v; el("roCall").style.color = col;
+
+  el("simtab").innerHTML = P.conc.slice().reverse().map(C => {
+    const kobs = P.kon*C + P.koff;
+    return `<tr><td>${fmtM(C)}</td><td>${(C/P.Kd).toPrecision(2)}</td>
+      <td>${kobs.toPrecision(3)}</td><td>${(C/(C+P.Kd)).toFixed(3)}</td></tr>`;
+  }).join("");
+
+  drawSensor(P); drawIso(P);
+}
+
+Object.values(SIM).forEach(s => s.addEventListener("input", update));
+document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
+  const p = PRESETS[b.dataset.preset];
+  SIM.kon.value = p.kon; SIM.koff.value = p.koff; SIM.cmax.value = p.cmax;
+  update();
+});
+
+/* ---- sensorgram crosshair ---- */
+const tip = el("tip"), sensor = el("sensor");
+function moveTip(ev){
+  if (!sensorGeom) return;
+  const r = sensor.getBoundingClientRect();
+  const px = ev.clientX - r.left, {X,Y,p,w,tMax,P} = sensorGeom;
+  if (px < p.l || px > w - p.r){ tip.style.opacity = 0; return; }
+  const t = ((px - p.l)/(w - p.l - p.r))*tMax;
+  drawSensor(P);
+  const c = sensor.getContext("2d");
+  c.strokeStyle = css("--muted"); c.lineWidth = 1; c.setLineDash([2,3]);
+  c.beginPath(); c.moveTo(X(t)+.5, p.t); c.lineTo(X(t)+.5, sensorGeom.h - p.b); c.stroke();
+  c.setLineDash([]);
+  const ramp = RAMP();
+  P.conc.forEach((C,i) => {
+    c.beginPath(); c.arc(X(t), Y(respAt(t,C,P)), 3.5, 0, 2*Math.PI);
+    c.fillStyle = ramp[i]; c.fill();
+  });
+  tip.innerHTML = `<b>t = ${t.toFixed(0)} s · ${t<=P.tA?"association":"dissociation"}</b>` +
+    P.conc.slice().reverse().map(C =>
+      `<div class="r"><span>${fmtM(C)}</span><span>${respAt(t,C,P).toFixed(3)}</span></div>`).join("");
+  tip.style.opacity = 1;
+  const box = sensor.parentElement.getBoundingClientRect();
+  const tw = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(box.width - tw, px - tw/2)) + "px";
+  tip.style.top = "26px";
+}
+sensor.addEventListener("mousemove", moveTip);
+sensor.addEventListener("mouseleave", () => { tip.style.opacity = 0; if (sensorGeom) drawSensor(sensorGeom.P); });
+
+addEventListener("resize", update);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { update(); style(); });
+update();
+</script>
