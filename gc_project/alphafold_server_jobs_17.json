@@ -1,0 +1,478 @@
+[
+ {
+  "name": "GcNAG_ep1_mini_run_0027",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "KVKTFRFTAKDGREALRKALELLRANPNATKVVLRKGDREVVVTKNEGAPLEDAPPGGEWEFEVYLE",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_ep1_nb_run_0011",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "EVQLVESGGGLVQPGNSLRLSCAASGSYIFSSSIMSWVRQAPGKGLEWVSSISGDGSSTLYADSVKGRFTISRDNAKTTLYLQMNSLRPEDTAVYYCTRGGTSGYWGQGTLVTVSS",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_b2_epitope2_w4_spec_10",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "EVQLVESGGGLVQAGGSLRLSEAASGFTFSSYGMGWVRQAPGKGLEWVASISNDGSSTYYADSVKGRFTISRDNAKNTLYLQMNSLKPEDTAVYYAARANGGVYAYLDYWGQGTQVTVSS",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_b2_epitope2_w4_spec_09",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "DIVMTQSPSSLSASVGDRVTITGTASQSISSNLAWYQQKPGQPRKLLIYYASNLASGVPSRFSGSRDDSKNTATLTISSLEAEDEATYYWQQYYSSPLTFGGGTKLTVLE",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_ep2_mini_run_0025",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "MLEKIKELLKRKTPEQAARAIEEATGVKVDPNLSHDEIVEVLKKLSEEEQKKVLEKLKTL",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_b2_epitope2_w5_spec_10",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "DIQMTQSPSSLSASPGDRVTITGRASQSISTYLAWFQQKPGKSRKLLIYSASTLASGVPSRFSGSGSGTDFTLTISSLEAEDEATYYAQQYYNGITFGQGTKLTVV",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_epitope1_w3_spec_09",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "VQLTQPPSLSTSPGERVTISWRASQSISTYLAWYQQKPGQERKLLIYDASTSALSSRFSGSGSGTDFTLTISSAEAEDEATYYAHQYKGLPTLGGGTKLTVL",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_tam_epi1_50_design_spec_15",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "QVQLVESGGGLVQAGGSLRLSEAASGFTFSSYSMSWFRQAPGKERELVATIWSDGSTSYADSVKGRFTISRDNSKNTLYLQMNSLKAEDTAVYYWAQYSTSPDYWGQGTQVTVS",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_epitope1_w1_spec_32",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "DIQVTQSPASLSVPVGGRATITGRASQDVSNYLSWYGQAPGRGPAPLIYYGSTRNSGAPDRFSGSGSGTDFTLTISGAQPSDSGTYYWAAYAPGKGVSVGPGTKLTVV",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_b2_epitope2_w6_spec_10",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "ALQLSISAPSSVPAGGTLTVTASWSGPTPLRYIFRAINLETGEEKTVTVPASNPTATFSNLKAGSTYLIRVQALYRDEKGRVKRSEWSAGKLVKAV",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_epitope2_w1_spec_02",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "DIQMTQSPSSLSASPGERVTITWRASQDISSYLAWYQQKPGQSRKLLIYSASNLESGVPSRFSGSGSGTDYTLTISSVQPEDEATYYAQQYKDGLTFGQGTKLTVL",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_epitope1_w1_spec_04",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "QVQLVESGGGLVQAGGSLRLSEAASGFTFSSYYMHWVRQAPGKGREWVASISSDGSSTYYADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYAVQDGVYPLTFGQGTLVTVSS",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_epitope1_w2_spec_33",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "QAVLVESGGGLVQAGGTLTLSGTGSSSNVGSNGVNWYRQAPGQALQLVVGAAGGPAIGIPDRFSGSRSGTTATLTISGLQPEDTAVYYFASYTSTDGLVFGQGTQVTVSSA",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_ep2_mini_run_0077",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "PKGEGTTLSDTTAEVTTADGTKVLVTADPATGNATVTDLDTGLPGSASGASDDLLEVTSASGTRSVAPVSPAVAKAANTG",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_ep1_mini_run_0012",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "VTLSASYDSSKYNYVHWYRQAPGKERELVAMINTSDGSTYYADSVKGRFTISRSGNTASLKISSPQPEDTAVYYAYAGNSFSKDDEPLASQQLTVS",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_epitope2_w2_spec_06",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "EVQLVESGGGLVQAGGSLRLSEAASGFTFSSYYMSWFRQAPGKGREFVASISSSGSTKYYADSVKGRFTISRDNAKNTLYLQMNSLRAEDTAVYYAAAYGPKSYWGQGTQVTVS",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ },
+ {
+  "name": "GcNAG_epitope2_w2_spec_29",
+  "modelSeeds": [],
+  "sequences": [
+   {
+    "proteinChain": {
+     "sequence": "GVGSVPMHTDLELDFSLTSSSKYTYRRKLTNPLEEAQSIDLHIEIEEQTIGVDVHALGHWFDGRLNLKTSFHCYGACTKYEYPWHTAKCHYERDYQYETSWGCNPSDCPGVGTGCTACGLYLDQLKPVGSAYKIITIRYSRRVCVQFGEENLCKIIDMNDCFVSRHVKVCIIGTVSKFSQGDTLLFFGPLEGGGLIFKHWCTSTCQFGDPGDIMSPRDKGFLCPEFPGSFRKKCNFATTPICEYDGNMVSGYKKVMATIDSFQSFNTSTMHFTDERIEWKDPDGMLRDHINILVTKD",
+     "count": 1,
+     "glycans": [
+      {
+       "residues": "NAG",
+       "position": 266
+      }
+     ],
+     "useStructureTemplate": true
+    }
+   },
+   {
+    "proteinChain": {
+     "sequence": "SVGITLSGPSTAPAGGSVTLTATVDTSKYRPLGVSAVLQREGSDEKYVTDGAPVDADGTATITVGGLPAGATYKVYAHVSAVPLADPSKVVHALSEPITVTGV",
+     "count": 1,
+     "useStructureTemplate": false
+    }
+   }
+  ],
+  "dialect": "alphafoldserver",
+  "version": 1
+ }
+]
