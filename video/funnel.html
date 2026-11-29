@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><title>How we filtered the designs</title>
+<style>
+html,body{margin:0;background:#0e1420;color:#eef2f8;font-family:Inter,Helvetica,Arial,sans-serif;overflow:hidden}
+#stage{position:relative;width:1280px;height:720px}
+canvas{position:absolute;left:0;top:90px}
+h1{position:absolute;left:48px;top:26px;margin:0;font-size:34px;font-weight:700;letter-spacing:-.5px;transition:opacity .5s}
+#count{position:absolute;right:48px;top:14px;font-size:76px;font-weight:800;font-variant-numeric:tabular-nums;color:#ffd166}
+#countlbl{position:absolute;right:52px;top:96px;font-size:18px;color:#9fb0c8;text-align:right}
+#cap{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:30px;line-height:1.3;padding:0 90px;transition:opacity .5s;min-height:80px}
+#cap small{display:block;font-size:20px;color:#9fb0c8;margin-top:8px}
+#legend{position:absolute;left:48px;top:72px;font-size:18px;color:#9fb0c8}
+#bar{position:absolute;left:0;bottom:0;height:5px;background:#ffd166;width:0}
+</style></head><body><div id="stage">
+<h1 id="title"></h1><div id="count">930</div><div id="countlbl">designs still in the running</div>
+<canvas id="c" width="1280" height="500"></canvas><div id="cap"></div><div id="bar"></div></div>
+<script>
+const N=930,K=[930,717,239,87,17],DUR=60000;
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+// grid of dots, shuffled fate so removal looks random across the grid
+const cols=62,rows=Math.ceil(N/cols),dx=1184/cols,dy=Math.min(30,470/rows);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const rank=[...Array(N).keys()].sort(()=>rnd()-.5); // rank[i]=position in survival order
+const pos=i=>[48+(i%cols)*dx+dx/2, 20+Math.floor(i/cols)*dy+dy/2];
+// scenes: start ms, filter index (survivors = K[idx]), title, caption
+const S=[
+{t:0,   f:0,title:'AI designed ~1,000 proteins to grab a virus',cap:'We asked AI to invent small proteins that stick to the Hantaan virus "Gc" protein.<small>Each dot is one design. Most will never work in a lab.</small>'},
+{t:7000, f:1,title:'Filter 1 · Can it actually be made?',cap:'Drop designs that would clump, stick to everything, or be impossible to produce.<small>930 → 717</small>'},
+{t:18000,f:2,title:'Filter 2 · Right spot, clear of the sugar shield?',cap:'Keep designs that land on the exact patch an antibody is known to bind, and not on sugar chains that block access.<small>717 → 239</small>'},
+{t:29000,f:3,title:'Filter 3 · Does a second program agree?',cap:'Re-predict every design 5 times with a different program. It must land on the target in at least 3 of 5, with confidence above a real antibody.<small>239 + teammate\'s picks → 87</small>'},
+{t:40000,f:4,title:'Filter 4 · Does it hold its shape, and is it original?',cap:'Alone, the protein must fold into the same shape it uses to bind. Near-copies are removed.<small>87 → 17</small>'},
+{t:52000,f:5,title:'17 designs go to the lab',cap:'These are predictions, not proof. The lab experiment is the real test.<small>Adaptyv will measure whether they truly bind.</small>'}
+];
+const fadeMs=1500;let t0=null,lastScene=-1;
+function surv(i,f){ // is dot i alive at filter f (f=5 -> final 17)
+  const n=K[Math.min(f,4)];return rank[i]<n;}
+function draw(now){
+  if(t0===null)t0=now;const t=now-t0;
+  if(t>DUR+500){draw.done=true;return}
+  let si=0;for(let k=0;k<S.length;k++)if(t>=S[k].t)si=k;
+  const sc=S[si],prev=si?S[si-1].f:0,u=Math.min(1,(t-sc.t)/fadeMs);
+  if(si!==lastScene){lastScene=si;document.getElementById('title').textContent=sc.title;
+    document.getElementById('cap').innerHTML=sc.cap;}
+  g.clearRect(0,0,1280,500);
+  let alive=0;
+  for(let i=0;i<N;i++){
+    const was=surv(i,prev),now_=surv(i,sc.f);
+    const [x,y]=pos(i);
+    let a=1,col='#5aa9ff',r=5.5;
+    if(was&&!now_){a=1-u;col='#ff6b6b';r=5.5+3*u} // fading out
+    else if(!was&&!now_){a=0}
+    if(a<=0)continue;
+    if(now_&&sc.f>=4){col='#ffd166';r=5.5+(sc.f===5?2.5*u:0)}
+    if(now_)alive++;
+    g.globalAlpha=a;g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  }
+  g.globalAlpha=1;
+  // count tween
+  const from=K[Math.min(prev,4)],to=K[Math.min(sc.f,4)];
+  document.getElementById('count').textContent=Math.round(from+(to-from)*u);
+  document.getElementById('bar').style.width=(t/DUR*100)+'%';
+  requestAnimationFrame(draw);
+}
+window.__start=()=>requestAnimationFrame(draw);
+window.__start();
+</script></body></html>
