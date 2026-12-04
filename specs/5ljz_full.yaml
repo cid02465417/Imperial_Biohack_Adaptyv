@@ -14,7 +14,17 @@ entities:
         - chain:
             id: A
       binding_types:
+        # ORDER MATTERS, and both keys must NOT share one list entry.
+        # BoltzGen fills a single per-residue array, processing entries in
+        # order and, within an entry, `binding` before `not_binding`. So
+        #     - chain: {id: A, binding: ..., not_binding: "all"}
+        # sets the hotspots and then immediately overwrites the whole chain
+        # with NOT_BINDING - the restraint silently vanishes and every design
+        # is generated against an unrestrained target. Paint the chain
+        # NOT_BINDING first, then stamp the epitope on top.
+        - chain:
+            id: A
+            not_binding: "all"
         - chain:
             id: A
             binding: 78,82..86,93..102,135..141,232..235
-            not_binding: "all"

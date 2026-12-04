@@ -49,6 +49,14 @@ image = (
         "nvidia/cuda:12.8.1-cudnn-devel-ubuntu22.04", add_python="3.12"
     )
     .apt_install("git", "wget", "curl", "libgomp1")
+    # Needed before boltz: several dependencies are sdists built through
+    # setuptools.build_meta, which this CUDA base image's pip lacks. Omitting
+    # it fails the image build with "Cannot import 'setuptools.build_meta'".
+    .pip_install("setuptools", "wheel", "packaging")
+    # `numpy<2` is CORRECT here and must not be copied from this file to
+    # boltzgen_design.py: boltz 2.2.1 requires numpy<2.0,>=1.26, while
+    # boltzgen 0.3.2 pins numpy==2.0.2. The two apps need different numpy,
+    # which is fine because they are separate images.
     .pip_install("boltz[cuda]==2.2.1", "numpy<2", "pandas")
     .run_commands(f"wget -q {IPSAE_URL} -O /opt/ipsae.py && head -3 /opt/ipsae.py")
     .env({"BOLTZ_CACHE": "/cache/boltz"})
@@ -57,12 +65,36 @@ image = (
 GPU = "A100-40GB"
 TARGET_FASTA = pathlib.Path(__file__).resolve().parent.parent / "data" / "target" / \
     "Gc_ectodomain_649_1105.fasta"
-MSA_PATH = "/cache/msa/gc_target.a3m"
+MSA_DIR = "/cache/msa"
+
+
+def _target_msa() -> str:
+    """Path of the stored target MSA, or "empty" if none was built.
+
+    Resolved at call time in whichever container is running, rather than from a
+    module constant: `prepare_msa` stores a .csv (Boltz's merged MSA) when it
+    can and a .a3m otherwise, and `score_one` runs in a different container, so
+    a constant set in one would never reach the other. .csv wins when both
+    exist, matching what prepare_msa prefers.
+    """
+    for ext in (".csv", ".a3m"):
+        p = pathlib.Path(MSA_DIR) / f"gc_target{ext}"
+        if p.exists() and p.stat().st_size > 0:
+            return str(p)
+    return "empty"
 # Deliberately free of the substring "pae" - see note 2 in the module docstring.
 WORKROOT = "/work/scored"
 
 
 def _target_sequence() -> str:
+    """LOCAL ONLY. Never call this inside a Modal container.
+
+    `TARGET_FASTA` is derived from `__file__`, and in a container this file
+    sits at the image root, so parent.parent is `/` and the lookup becomes
+    `/data/target/...` - a FileNotFoundError, because the repo's data
+    directory is not shipped into the image. The target sequence is therefore
+    read locally and passed in as an argument to every remote function.
+    """
     return "".join(
         l.strip() for l in TARGET_FASTA.read_text().splitlines() if not l.startswith(">")
     )
@@ -99,12 +131,14 @@ def warm():
 
 
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, timeout=3600)
-def prepare_msa():
-    """Build the target MSA once via the ColabFold server and store it."""
+def build_msa(seq: str):
+    """Build the target MSA once via the ColabFold server and store it.
+
+    The sequence is passed in from the local entrypoint; see _target_sequence().
+    """
     import shutil
     import subprocess
 
-    seq = _target_sequence()
     d = pathlib.Path("/tmp/msa")
     d.mkdir(parents=True, exist_ok=True)
     (d / "target.yaml").write_text(
@@ -117,15 +151,27 @@ def prepare_msa():
         check=False,
     )
     found = sorted((d / "o").rglob("*.a3m")) + sorted((d / "o").rglob("*.csv"))
-    print("MSA artefacts:", [str(p) for p in found])
-    a3m = next((p for p in found if p.suffix == ".a3m"), None)
-    if not a3m:
-        print("No .a3m produced. Jobs will fall back to msa: empty for the target.")
+    for p in found:
+        print(f"  MSA artefact: {p}  ({p.stat().st_size} bytes)")
+
+    # Prefer Boltz's own `<name>_<n>.csv`: that is the MERGED MSA it built from
+    # every ColabFold database. The raw .a3m files are per-database shards -
+    # picking the first one alphabetically gets you `bfd.mgnify30...` alone,
+    # a far thinner alignment than the one Boltz actually assembled. Boltz
+    # accepts both .a3m and .csv for `msa:` (boltz/main.py), so reuse the csv.
+    chosen = next((p for p in found if p.suffix == ".csv"), None)
+    if chosen is None:
+        chosen = max((p for p in found if p.suffix == ".a3m"),
+                     key=lambda p: p.stat().st_size, default=None)
+    if chosen is None:
+        print("No MSA produced. Jobs will fall back to msa: empty for the target.")
         return False
-    pathlib.Path(MSA_PATH).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy(a3m, MSA_PATH)
+    print(f"  chosen: {chosen.name}")
+    dest = pathlib.Path(MSA_DIR) / f"gc_target{chosen.suffix}"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(chosen, dest)
     cache.commit()
-    print(f"target MSA -> {MSA_PATH} ({pathlib.Path(MSA_PATH).stat().st_size} bytes)")
+    print(f"target MSA -> {dest} ({dest.stat().st_size} bytes)")
     return True
 
 
@@ -137,13 +183,17 @@ def score_one(job: dict) -> dict:
 
     name = _safe(job["name"])
     binder = job["sequence"].strip().upper()
-    target = job.get("target") or _target_sequence()
+    # Must come from the job: the FASTA is not present in the container.
+    target = job.get("target")
+    if not target:
+        return {"name": job["name"], "ok": False,
+                "error": "job carried no target sequence (the container cannot read the repo FASTA)"}
     recycling = int(job.get("recycling", 3))
     samples = int(job.get("diffusion_samples", 1))
 
     d = pathlib.Path(WORKROOT) / name
     d.mkdir(parents=True, exist_ok=True)
-    target_msa = MSA_PATH if pathlib.Path(MSA_PATH).exists() else "empty"
+    target_msa = _target_msa()
 
     (d / f"{name}.yaml").write_text(
         "version: 1\n"
@@ -226,20 +276,49 @@ def score_one(job: dict) -> dict:
 
 
 @app.local_entrypoint()
+def prepare_msa():
+    """Read the target FASTA locally, then build its MSA on Modal.
+
+        modal run modal_apps/boltz_score.py::prepare_msa
+    """
+    seq = _target_sequence()
+    print(f"target is {len(seq)} aa; building MSA via the ColabFold server")
+    ok = build_msa.remote(seq)
+    print("MSA stored" if ok else "no MSA produced - scoring will fall back to msa: empty")
+
+
+@app.local_entrypoint()
 def main(
     csv: str = "designs/generated.csv",
     out_csv: str = "designs/ranked.csv",
     limit: int = 0,
     recycling: int = 3,
     diffusion_samples: int = 1,
+    target_crop: str = "",
 ):
     import csv as csvmod
 
     rows = list(csvmod.DictReader(pathlib.Path(csv).open(newline="")))
     if limit:
         rows = rows[:limit]
+    # Read the target once, locally, and ship it with every job.
+    target = _target_sequence()
+    if target_crop:
+        # e.g. "15-311". Construct numbering == PDB numbering for this target
+        # (verified), so residue n is simply the nth character, 1-based.
+        #
+        # This matters more than it looks. Scored against the FULL 457-residue
+        # ectodomain, the real binder scFv A5 gets ipSAE 0.0 / i_pTM 0.13,
+        # against 0.91 on the 15-311 crop - the positive control fails on the
+        # full construct. Domain III (~320-414) swings 140 degrees between the
+        # pre- and post-fusion conformations and can pack back over the
+        # domain II epitope, so the full-length monomer can bury the very site
+        # we are designing against.
+        a, b = (int(x) for x in target_crop.split("-"))
+        target = target[a - 1:b]
+        print(f"target cropped to {target_crop}: {len(target)} aa")
     jobs = [
-        {"name": r["name"], "sequence": r["sequence"],
+        {"name": r["name"], "sequence": r["sequence"], "target": target,
          "recycling": recycling, "diffusion_samples": diffusion_samples}
         for r in rows if r.get("sequence")
     ]

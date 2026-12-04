@@ -7,10 +7,15 @@ designs/logs/
 predictions/
 *.cif.gz
 
+# Annotated structures from `boltzgen check` - regenerable, and only ever read
+# by scripts/verify_binding_site.py
+designs/spec_viz/
+
 # Python
 __pycache__/
 *.pyc
 .venv/
+.venv-modal/
 venv/
 .ipynb_checkpoints/
 
@@ -19,5 +24,11 @@ venv/
 
 # Modal/BoltzGen run outputs pulled back locally
 designs/generated.csv
+designs/gen_*.csv
+designs/run_*.csv
+designs/filtered.csv
+designs/probe_all.csv
+designs/score_sample.csv
+designs/ranked_sample.csv
 
 .DS_Store
